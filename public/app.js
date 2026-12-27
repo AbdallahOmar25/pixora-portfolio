@@ -201,11 +201,11 @@
     if ($('reel')) $('reel').hidden = !hasReel;
     if ($('heroReelBtn')) $('heroReelBtn').hidden = !hasReel;
     document.querySelectorAll('a[href="#reel"]').forEach(a => a.hidden = !hasReel);
-    $('reelSub').textContent = hasReel
+    if ($('reelSub')) $('reelSub').textContent = hasReel
       ? (rtl() ? 'اضغط للتشغيل بملء الشاشة' : 'Click to play in full view')
       : (rtl() ? AR.reelHint : EN.reelHint);
     const rv = safeUrl(p.showreelUrl);
-    $('reelBg').innerHTML = (rv && /\.(mp4|webm)(\?|$)/i.test(rv))
+    if ($('reelBg')) $('reelBg').innerHTML = (rv && /\.(mp4|webm)(\?|$)/i.test(rv))
       ? '<video src="' + esc(rv) + '" muted loop playsinline autoplay preload="metadata"></video>'
       : '';
 
@@ -336,9 +336,9 @@
     }
     openModal('reelModal');
   }
-  $('reelCard').onclick = openShowreel;
-  $('reelCard').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openShowreel(); } };
-  $('heroReelBtn').onclick = openShowreel;
+  if ($('reelCard')) $('reelCard').onclick = openShowreel;
+  if ($('reelCard')) $('reelCard').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openShowreel(); } };
+  if ($('heroReelBtn')) $('heroReelBtn').onclick = openShowreel;
 
   function openProject(pid) {
     const x = (S.data.projects || []).find(p => p.id === pid);
@@ -736,7 +736,6 @@
 
     const K = {
       top: { x: 2.3, y: .5, s: .88, ry: -.15, rx: 0, cz: 10, op: 1 },
-      reel: { x: 0, y: 0, s: .95, ry: -.35, rx: .1, cz: 11.5, op: .18 },
       services: { x: 0, y: 0, s: 1, ry: -.5, rx: .15, cz: 11, op: .14 },
       projects: { x: 0, y: .4, s: 1.05, ry: .35, rx: .45, cz: 13, op: .08 },
       process: { x: 0, y: 0, s: .95, ry: .45, rx: -.05, cz: 12, op: .12 },

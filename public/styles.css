@@ -334,3 +334,4 @@ h1,h2,h3{font-weight:600;letter-spacing:-.01em}
 .earth-menu button:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
 .earth-menu button.on{background:var(--ac);color:var(--on)}
 .earth-menu button.on span{color:var(--on);opacity:.85}
+[hidden]{display:none!important}
