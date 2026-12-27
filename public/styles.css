@@ -335,3 +335,23 @@ h1,h2,h3{font-weight:600;letter-spacing:-.01em}
 .earth-menu button.on{background:var(--ac);color:var(--on)}
 .earth-menu button.on span{color:var(--on);opacity:.85}
 [hidden]{display:none!important}
+
+/* Magic Touch 1: Top Glowing Scroll Progress Bar */
+#scrollProg{position:fixed;top:0;left:0;height:3px;width:0%;z-index:70;pointer-events:none;background:linear-gradient(90deg,var(--hi,#5ee7ff),var(--ac,#8b5cf6),var(--pk,#e879c9));box-shadow:0 0 12px var(--ac);transition:width .06s linear}
+
+/* Magic Touch 2: Cursor Spotlight (Desktop) & Scroll Glow (Mobile) */
+.proj,.sv,.pstep,.stat{position:relative;overflow:hidden}
+.proj::before,.sv::before,.pstep::before,.stat::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:0;background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--hi,var(--ac)) 20%,transparent),transparent 65%);transition:opacity .35s var(--ease)}
+.proj>*,.sv>*,.pstep>*,.stat>*{position:relative;z-index:1}
+@media(pointer:fine){.proj:hover::before,.sv:hover::before,.pstep:hover::before,.stat:hover::before{opacity:1}}
+@media(pointer:coarse){.proj::before,.sv::before,.pstep::before,.stat::before{opacity:.75}}
+
+/* Magic Touch 3: Digital Engineer Business Card + QR */
+.ecard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:8px 4px}
+.ecard-badge{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--hi,var(--ac));text-transform:uppercase;direction:ltr}
+.ecard h4{font-size:24px;margin:0;direction:ltr}
+.ecard p{margin:0;font-size:14px;color:var(--mute)}
+.qr-wrap{padding:12px;border-radius:20px;background:#fff;box-shadow:0 12px 34px color-mix(in srgb,var(--ac) 35%,transparent)}
+.qr-wrap img{width:190px;height:190px;display:block;border-radius:8px}
+.ecard-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:4px}
+.ecard-acts .btn{width:100%;font-size:13.5px;min-height:44px;padding:0 12px}

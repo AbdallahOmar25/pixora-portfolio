@@ -74,7 +74,7 @@
     ctK: 'Contact', ctT: "Let's Build Something Great",
     ctS: 'Share your idea and I will get back to you within 24 hours.',
     cfName: 'Your Name', cfEmail: 'Email Address', cfType: 'Project Type',
-    cfMsg: 'Project Details', cfSend: 'Send Message', waBtn: 'WhatsApp', made: 'Crafted with care'
+    cfMsg: 'Project Details', cfSend: 'Send Message', waBtn: 'WhatsApp', cardBtn: '🪪 Digital Card · QR', cardTitle: 'Digital Engineer Card', made: 'Crafted with care'
   };
   const ZH = {
     skip: '跳过 ✕', nReel: '作品集视频', nServices: '服务', nProjects: '精选项目',
@@ -92,7 +92,7 @@
     ctK: '联系我', ctT: '开启你的下一个项目',
     ctS: '告诉我你的想法，我将在 24 小时内回复。',
     cfName: '您的称呼', cfEmail: '电子邮箱', cfType: '项目类型',
-    cfMsg: '项目需求描述', cfSend: '发送消息', waBtn: 'WhatsApp', made: '精工打造'
+    cfMsg: '项目需求描述', cfSend: '发送消息', waBtn: 'WhatsApp', cardBtn: '🪪 电子名片 · QR', cardTitle: '工程师电子名片', made: '精工打造'
   };
   const AR = {};
   document.querySelectorAll('[data-i]').forEach(e => { if (!AR[e.dataset.i]) AR[e.dataset.i] = e.textContent; });
@@ -1016,10 +1016,114 @@
   };
 
   addEventListener('keydown', e => {
-    if (e.key === 'Escape') { closeMenu(); earth && earth.close(); closeModal('reelModal'); closeModal('projModal'); if (edOpen) closeEd(); }
+    if (e.key === 'Escape') { closeMenu(); earth && earth.close(); closeModal('reelModal'); closeModal('projModal'); closeModal('cardModal'); if (edOpen) closeEd(); }
   });
 
+  /* ---------- Magic Touches: Progress Bar, Spotlight (Desktop + Mobile Scroll), Counters, QR Card ---------- */
+  function initMagicTouches() {
+    // 1. Top Scroll Progress Bar + Mobile Scroll-Driven Card Glow
+    const prog = $('scrollProg');
+    const isCoarse = matchMedia('(pointer:coarse)').matches;
+    let scrollTick = false;
+    function onScrollMagic() {
+      scrollTick = false;
+      const doc = document.documentElement;
+      const max = Math.max(1, doc.scrollHeight - innerHeight);
+      const pct = Math.min(100, Math.max(0, (scrollY / max) * 100));
+      if (prog) prog.style.width = pct.toFixed(2) + '%';
+      if (isCoarse && !reduce) {
+        const cards = document.querySelectorAll('.proj,.sv,.pstep,.stat');
+        const vh = innerHeight || 800;
+        cards.forEach(c => {
+          const r = c.getBoundingClientRect();
+          if (r.bottom > 0 && r.top < vh) {
+            const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+            c.style.setProperty('--mx', (15 + p * 70).toFixed(1) + '%');
+            c.style.setProperty('--my', (20 + Math.sin(p * Math.PI) * 60).toFixed(1) + '%');
+          }
+        });
+      }
+    }
+    addEventListener('scroll', () => { if (!scrollTick) { scrollTick = true; requestAnimationFrame(onScrollMagic); } }, { passive: true });
+    onScrollMagic();
+
+    // 2. Desktop Cursor Spotlight Glow
+    if (!isCoarse && !reduce) {
+      document.addEventListener('pointermove', e => {
+        const c = e.target.closest && e.target.closest('.proj,.sv,.pstep,.stat');
+        if (!c) return;
+        const r = c.getBoundingClientRect();
+        c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      }, { passive: true });
+    }
+
+    // 3. Animated Numeric Stat Counters (runs once when visible)
+    if ('IntersectionObserver' in window && !reduce) {
+      const seen = new WeakSet();
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          if (!en.isIntersecting || seen.has(en.target)) return;
+          seen.add(en.target);
+          const el = en.target, raw = el.textContent.trim();
+          const m = raw.match(/^([+]?)(\d+)(%?)$/);
+          if (!m) return;
+          const pre = m[1], target = parseInt(m[2], 10), suf = m[3];
+          const t0 = performance.now(), dur = 950;
+          const step = now => {
+            const k = Math.min(1, (now - t0) / dur);
+            const eased = 1 - Math.pow(1 - k, 3);
+            el.textContent = pre + Math.round(target * eased) + suf;
+            if (k < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        });
+      }, { threshold: 0.4 });
+      const observeStats = () => document.querySelectorAll('.stat strong').forEach(el => io.observe(el));
+      observeStats();
+      setTimeout(observeStats, 800);
+    }
+
+    // 4. Digital Engineer Business Card Modal + QR + 1-Click Copy
+    const openBtn = $('openCardBtn');
+    if (openBtn) {
+      openBtn.onclick = () => {
+        const p = S.data.profile;
+        const liveUrl = location.origin.startsWith('http') ? location.origin : 'https://pixora-portfolio.fragrance-saas.workers.dev';
+        const qrSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=' + encodeURIComponent(liveUrl);
+        const ph = String(p.phone || '').trim();
+        const wa = String(p.whatsapp || '').replace(/\D/g, '');
+        $('cardModalBody').innerHTML =
+          '<div class="ecard">' +
+            '<span class="ecard-badge">PIX_ORA · SOFTWARE ENGINEER</span>' +
+            '<h4>' + esc(L(p, 'name')) + '</h4>' +
+            '<p>' + esc(T('مواقع ومنصات ويب · تطبيقات أندرويد · لوحات تحكم', 'Web Platforms · Android Apps · Admin Dashboards', '网站平台 · 安卓应用 · 管理后台')) + '</p>' +
+            '<div class="qr-wrap"><img src="' + esc(qrSrc) + '" alt="Portfolio QR Code"></div>' +
+            '<small style="color:var(--mute);direction:ltr">' + esc(liveUrl.replace(/^https?:\/\//, '')) + '</small>' +
+            '<div class="ecard-acts">' +
+              (ph ? '<button class="btn ghost" type="button" id="cpPhone">📋 ' + T('نسخ الرقم', 'Copy Phone', '复制电话') + '</button>' : '') +
+              '<button class="btn ghost" type="button" id="cpLink">🔗 ' + T('نسخ الرابط', 'Copy Link', '复制链接') + '</button>' +
+            '</div>' +
+            (wa ? '<a class="btn solid" style="width:100%" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">💬 ' + T('تواصل واتساب مباشر', 'Direct WhatsApp', 'WhatsApp 联系') + '</a>' : '') +
+          '</div>';
+        openModal('cardModal');
+        const cp = (btnId, val) => {
+          const b = $(btnId);
+          if (!b) return;
+          b.onclick = async () => {
+            try { await navigator.clipboard.writeText(val); } catch {}
+            const old = b.textContent;
+            b.textContent = T('تم النسخ ✓', 'Copied ✓', '已复制 ✓');
+            setTimeout(() => { b.textContent = old; }, 1800);
+          };
+        };
+        cp('cpPhone', ph);
+        cp('cpLink', liveUrl);
+      };
+    }
+  }
   initLenis();
+  initMagicTouches();
   initCornerLogo();
   render();
   runIntro();
