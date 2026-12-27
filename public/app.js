@@ -112,7 +112,7 @@
     }
   } catch (e) {}
 
-  const STORAGE_KEY = 'pixora-portfolio-v13';
+  const STORAGE_KEY = 'pixora-portfolio-v14';
   const S = { data: clone(DEF), owner: false, filter: 'all' };
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -210,7 +210,7 @@
       : '';
 
     const rl = (d.services || []).map(s => s.en || s.ar).filter(Boolean);
-    $('roles').textContent = rl.join(' · ');
+    $('roles').textContent = p.roleLine || 'AI Design Engineer & Creative Technologist';
     const mq = rl.map(r => '<span>' + esc(r) + '</span>').join('');
     $('m1').innerHTML = mq + mq + mq;
 
@@ -1095,9 +1095,9 @@
         const wa = String(p.whatsapp || '').replace(/\D/g, '');
         $('cardModalBody').innerHTML =
           '<div class="ecard">' +
-            '<span class="ecard-badge">PIX_ORA · SOFTWARE ENGINEER</span>' +
+            '<span class="ecard-badge">PIX_ORA · AI DESIGN ENGINEER &amp; CREATIVE TECHNOLOGIST</span>' +
             '<h4>' + esc(L(p, 'name')) + '</h4>' +
-            '<p>' + esc(T('مواقع ومنصات ويب · تطبيقات أندرويد · لوحات تحكم', 'Web Platforms · Android Apps · Admin Dashboards', '网站平台 · 安卓应用 · 管理后台')) + '</p>' +
+            '<p>' + esc(T('مهندس تصميم وتقنيات ذكاء اصطناعي — مواقع ويب · أندرويد · لوحات تحكم', 'Full-Stack Web · Android Apps · Admin Dashboards · Interactive 3D &amp; UI/UX', 'AI 设计工程师与创意技术专家 — 网站 · 安卓 · 管理后台与交互体验')) + '</p>' +
             '<div class="qr-wrap"><img src="' + esc(qrSrc) + '" alt="Portfolio QR Code"></div>' +
             '<small style="color:var(--mute);direction:ltr">' + esc(liveUrl.replace(/^https?:\/\//, '')) + '</small>' +
             '<div class="ecard-acts">' +

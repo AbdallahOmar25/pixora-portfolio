@@ -9,9 +9,9 @@ window.PORTFOLIO_DATA = {
     "availAr": "متاح لمشاريع جديدة",
     "availEn": "Available for new projects",
     "availZh": "可承接新项目",
-    "tagAr": "مهندس برمجيات ومصمّم ومطوّر مواقع ويب، تطبيقات أندرويد، ولوحات تحكم احترافية.",
-    "tagEn": "Software Engineer, Full-Stack & Android App Developer crafting web platforms, Android apps & admin dashboards.",
-    "tagZh": "软件工程师、全栈与安卓应用开发者，专注构建现代网站平台、安卓应用与高效管理后台。",
+    "tagAr": "مهندس تصميم وتقنيات ذكاء اصطناعي — مواقع ويب · تطبيقات أندرويد · لوحات تحكم وتجارب تفاعلية.",
+    "tagEn": "AI Design Engineer & Creative Technologist — Full-Stack Web · Android Apps · Admin Dashboards · Interactive 3D & UI/UX.",
+    "tagZh": "AI 设计工程师与创意技术专家 — 网站平台 · 安卓应用 · 管理后台与交互体验。",
     "bioAr": "أنا م. عبدالله عمر (Eng:AbdallahOmar) — مهندس برمجيات ومصمّم ومطوّر متكامل (Full-Stack & Android Developer).\nأبني مواقع ومنصات ويب حديثة، تطبيقات أندرويد عملية، ولوحات تحكم (Dashboards) منظّمة وسريعة تساعد أصحاب المشاريع على إدارة أعمالهم بسهولة ووضوح.",
     "bioEn": "I am Eng:AbdallahOmar — a Software Engineer, Full-Stack & Android App Developer, and UI/UX Designer.\nI build modern web platforms, practical Android apps, and clean admin dashboards that help businesses run smoothly and scale with confidence.",
     "bioZh": "我是 Eng:AbdallahOmar — 软件工程师、全栈与安卓应用开发者及 UI/UX 设计师。\n我专注打造现代化的网站平台、实用的安卓应用以及清晰高效的管理后台（Dashboards），帮助企业和项目轻松实现数字化管理与业务增长。",
@@ -33,7 +33,8 @@ window.PORTFOLIO_DATA = {
     "linkedin": "",
     "behance": "",
     "dribbble": "",
-    "other": "https://souq-ghareb-links.pages.dev/"
+    "other": "https://souq-ghareb-links.pages.dev/",
+    "roleLine": "AI Design Engineer & Creative Technologist"
   },
   "stats": [
     {
