@@ -897,6 +897,19 @@
       .to(sl, { y: 0, opacity: 1, duration: .35, ease: 'power3.out' }, 1.05)
       .fromTo(flash, { opacity: .8, scale: .3, transformOrigin: '50% 50%' }, { opacity: 0, scale: 1.5, duration: .45, ease: 'power2.out' }, 1.35)
       .to(dots, { scale: 1, duration: .3, ease: 'back.out(2.8)', stagger: .06 }, 1.4);
+    // Secret 7-tap shortcut on small top-right PixOra logo -> /admin
+    let tapCount = 0, tapTimer = null;
+    box.addEventListener('click', e => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      if (tapCount >= 2) e.preventDefault();
+      if (tapCount >= 7) {
+        tapCount = 0;
+        location.href = '/admin';
+        return;
+      }
+      tapTimer = setTimeout(() => { tapCount = 0; }, 2200);
+    });
   }
 
   function heroIn() {
