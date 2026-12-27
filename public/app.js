@@ -112,7 +112,7 @@
     }
   } catch (e) {}
 
-  const STORAGE_KEY = 'pixora-portfolio-v12';
+  const STORAGE_KEY = 'pixora-portfolio-v13';
   const S = { data: clone(DEF), owner: false, filter: 'all' };
   try {
     const saved = localStorage.getItem(STORAGE_KEY);

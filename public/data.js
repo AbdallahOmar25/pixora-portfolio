@@ -43,10 +43,10 @@ window.PORTFOLIO_DATA = {
       "zh": "已上线实景项目"
     },
     {
-      "val": "Android",
-      "ar": "تطبيقات موبايل عملية",
-      "en": "Practical Android Apps",
-      "zh": "实用安卓移动应用"
+      "val": "Web & App",
+      "ar": "مواقع وتطبيقات أندرويد",
+      "en": "Web & Android Apps",
+      "zh": "网站与安卓应用"
     },
     {
       "val": "100%",
