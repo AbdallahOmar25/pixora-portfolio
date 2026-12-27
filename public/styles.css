@@ -355,3 +355,22 @@ h1,h2,h3{font-weight:600;letter-spacing:-.01em}
 .qr-wrap img{width:190px;height:190px;display:block;border-radius:8px}
 .ecard-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:4px}
 .ecard-acts .btn{width:100%;font-size:13.5px;min-height:44px;padding:0 12px}
+/* Mobile Navbar Pixel-Perfect Fix (Zero Overlap on 320px-640px) */
+nav .wrap{flex-wrap:nowrap}
+.logo{white-space:nowrap;min-width:0;overflow:hidden}
+.logo i{flex:none}
+#navName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.earth-wrap,.menu-btn{flex:none}
+@media(max-width:640px){
+  #cornerLogo{width:44px;height:44px;top:12px;right:10px;padding:3px}
+  nav.pad{padding-right:62px;padding-left:10px;padding-block:10px}
+  nav .wrap{gap:6px;padding:5px 6px 5px 12px}
+  :root[dir=rtl] nav .wrap{padding:5px 12px 5px 6px}
+  .logo{font-size:13.5px;gap:0;flex:1 1 auto}
+  .logo i{display:none}
+  .earth-btn{min-height:36px;padding:2px 8px 2px 3px;gap:5px;font-size:11px}
+  :root[dir=rtl] .earth-btn{padding:2px 3px 2px 8px}
+  #earthCanvas{width:28px;height:28px}
+  #earthCode{min-width:18px}
+  .menu-btn{width:36px;height:36px;font-size:17px}
+}
