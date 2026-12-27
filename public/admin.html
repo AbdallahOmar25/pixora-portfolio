@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-pal="pixora">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة تحكم البورتفوليو | Eng:AbdallahOmar</title>
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body{padding:24px 16px 90px;background:#0a0a1a}
+  .adm{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+  .atop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 22px}
+  .atop h1{font-size:23px;margin:0}
+  .atop p{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
+  .aacts{display:flex;gap:8px;flex-wrap:wrap}
+  .atabs{display:flex;gap:8px;flex-wrap:wrap}
+  .atabs button{min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600;font-size:14px}
+  .atabs button.on{background:var(--ac);border-color:var(--ac);color:var(--on)}
+  .abox{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:none}
+  .abox.on{display:block}
+  .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+  @media(max-width:760px){.row3{grid-template-columns:1fr}}
+  .upbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
+  .up-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px dashed var(--hi);background:color-mix(in srgb,var(--ac) 18%,transparent);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+  .up-btn:hover{background:color-mix(in srgb,var(--ac) 34%,transparent)}
+  .up-prev{width:136px;aspect-ratio:16/10;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#090718;display:grid;place-items:center;font-size:11px;color:var(--mute)}
+  .up-prev img,.up-prev video{width:100%;height:100%;object-fit:cover}
+  .lock{position:fixed;inset:0;z-index:80;background:#070614f2;backdrop-filter:blur(14px);display:grid;place-items:center;padding:16px}
+  .lock[hidden]{display:none}
+  .lbox{width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:14px;text-align:center}
+  .lbox h2{font-size:22px;margin:0}
+  .lbox p{margin:0;color:var(--mute);font-size:14px}
+  .status-bar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#161033;border:1px solid var(--hi);color:#fff;padding:11px 22px;border-radius:999px;font-size:14px;box-shadow:0 12px 32px rgba(0,0,0,.55);display:none;z-index:99;max-width:92vw;text-align:center}
+  .status-bar.on{display:block}
+</style>
+</head>
+<body>
+
+<div class="lock" id="lock">
+  <form class="lbox" id="loginForm">
+    <h2>🔐 دخول لوحة التحكم</h2>
+    <p>أدخل كلمة مرور الإدارة للتحكم المباشر في الموقع ورفع الصور والفيديوهات.</p>
+    <input id="pwdInput" type="password" placeholder="كلمة المرور" dir="ltr" required autocomplete="current-password">
+    <button class="btn solid" id="loginBtn" type="submit">دخول</button>
+    <small id="loginErr" style="color:#ff7b72;min-height:1.2em"></small>
+  </form>
+</div>
+
+<div class="adm">
+  <header class="atop">
+    <div>
+      <h1>لوحة تحكم البورتفوليو — Eng:AbdallahOmar</h1>
+      <p>ارفع صور أو فيديوهات من التليفون أو اللابتوب، وأي حفظ بينشر لايف فوراً على الموقع.</p>
+    </div>
+    <div class="aacts">
+      <a class="btn sm ghost" href="/" target="_blank">افتح الموقع لايف ↗</a>
+      <button class="btn sm ghost" id="exportBtn" type="button">نسخة احتياطية</button>
+      <button class="btn sm solid" id="publishBtn" type="button">حفظ ونشر لايف 🚀</button>
+    </div>
+  </header>
+
+  <div class="atabs" id="tabs">
+    <button type="button" class="on" data-t="projects">المشاريع (صور وفيديو)</button>
+    <button type="button" data-t="profile">البيانات والألوان</button>
+    <button type="button" data-t="services">الخدمات والإحصائيات</button>
+    <button type="button" data-t="contacts">التواصل والروابط</button>
+  </div>
+
+  <section class="abox on" id="tab-projects">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+      <p class="ehint" style="margin:0">أضف أو عدّل مشاريعك، وارفع صور أو فيديوهات مباشرة من جهازك (حتى 20 ميجا للملف).</p>
+      <button class="btn sm solid" id="addPrj" type="button">+ إضافة مشروع جديد</button>
+    </div>
+    <div id="prjList"></div>
+  </section>
+
+  <section class="abox" id="tab-profile">
+    <div class="row">
+      <label>الاسم (يظهر في الهيرو والبار)<input id="p-name" dir="ltr"></label>
+      <label>الثيم / الألوان
+        <select id="p-palette">
+          <option value="pixora">Pixora (بنفسجي 3D)</option>
+          <option value="obsidian">Obsidian Gold (أسود هادئ وذهبي)</option>
+          <option value="crimson">Crimson (أحمر غامق)</option>
+          <option value="ocean">Ocean (تركواز وخوخي)</option>
+          <option value="chrome">Chrome (فاتح معدني)</option>
+        </select>
+      </label>
+    </div>
+    <div class="row3">
+      <label>الجملة التعريفية (عربي)<textarea id="p-tagAr"></textarea></label>
+      <label>Tagline (English)<textarea id="p-tagEn" dir="ltr"></textarea></label>
+      <label>简介 (中文)<textarea id="p-tagZh" dir="ltr"></textarea></label>
+    </div>
+    <div class="row">
+      <label>حالة التوفر
+        <select id="p-available">
+          <option value="true">متاح لمشاريع جديدة (ظاهرة)</option>
+          <option value="false">إخفاء شارة التوفر</option>
+        </select>
+      </label>
+      <label>رابط السيرة الذاتية CV (اختياري)<input id="p-cvUrl" dir="ltr" placeholder="https://"></label>
+    </div>
+  </section>
+
+  <section class="abox" id="tab-services">
+    <h3 style="margin-bottom:12px;font-size:18px">الإحصائيات</h3>
+    <div id="statsList"></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="font-size:18px">الخدمات</h3>
+      <button class="btn sm ghost" id="addSvc" type="button">+ إضافة خدمة</button>
+    </div>
+    <div id="svcList"></div>
+  </section>
+
+  <section class="abox" id="tab-contacts">
+    <div class="row">
+      <label>رقم الهاتف<input id="c-phone" dir="ltr"></label>
+      <label>رقم واتساب (بالكود الدولي)<input id="c-whatsapp" dir="ltr"></label>
+    </div>
+    <div class="row">
+      <label>البريد الإلكتروني<input id="c-email" dir="ltr" type="email"></label>
+      <label>صفحة كل الروابط المجمّعة<input id="c-other" dir="ltr"></label>
+    </div>
+    <div class="row">
+      <label>فيسبوك<input id="c-facebook" dir="ltr"></label>
+      <label>إنستجرام<input id="c-instagram" dir="ltr"></label>
+    </div>
+    <div class="row">
+      <label>يوتيوب<input id="c-youtube" dir="ltr"></label>
+      <label>تيك توك<input id="c-tiktok" dir="ltr"></label>
+    </div>
+    <div class="row">
+      <label>جيت هب<input id="c-github" dir="ltr"></label>
+      <label>لينكدإن<input id="c-linkedin" dir="ltr"></label>
+    </div>
+  </section>
+</div>
+
+<div class="status-bar" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+let token = sessionStorage.getItem('px_admin_token') || '';
+let data = JSON.parse(JSON.stringify(window.PORTFOLIO_DATA || {}));
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 3600);
+}
+
+async function verifyToken(pwd) {
+  const r = await fetch('/api/auth-check', { method: 'POST', headers: { 'Authorization': 'Bearer ' + pwd } });
+  return r.ok;
+}
+
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const pwd = $('pwdInput').value.trim();
+  $('loginBtn').disabled = true; $('loginErr').textContent = '';
+  try {
+    if (await verifyToken(pwd)) {
+      token = pwd;
+      sessionStorage.setItem('px_admin_token', token);
+      $('lock').hidden = true;
+      toast('أهلاً يا باشمهندس ✓');
+    } else {
+      $('loginErr').textContent = 'كلمة المرور غير صحيحة';
+    }
+  } catch {
+    $('loginErr').textContent = 'تأكد من تشغيل الموقع على Cloudflare';
+  }
+  $('loginBtn').disabled = false;
+};
+
+async function init() {
+  try {
+    const r = await fetch('/api/data', { cache: 'no-store' });
+    if (r.ok) { const live = await r.json(); if (live && live.profile) data = live; }
+  } catch {}
+  if (token) {
+    try { if (await verifyToken(token)) $('lock').hidden = true; else { token = ''; sessionStorage.removeItem('px_admin_token'); } } catch {}
+  }
+  fillProfile(); bindProfile(); renderProjects(); renderStats(); renderServices();
+}
+
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-t]'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.abox').forEach(x => x.classList.toggle('on', x.id === 'tab-' + b.dataset.t));
+});
+
+function fillProfile() {
+  const p = data.profile;
+  $('p-name').value = p.nameEn || p.nameAr || '';
+  $('p-palette').value = p.palette || 'pixora';
+  $('p-tagAr').value = p.tagAr || '';
+  $('p-tagEn').value = p.tagEn || '';
+  $('p-tagZh').value = p.tagZh || '';
+  $('p-available').value = String(!!p.available);
+  $('p-cvUrl').value = p.cvUrl || '';
+  ['phone','whatsapp','email','other','facebook','instagram','youtube','tiktok','github','linkedin'].forEach(k => {
+    if ($('c-' + k)) $('c-' + k).value = p[k] || '';
+  });
+}
+
+function bindProfile() {
+  $('p-name').oninput = e => { data.profile.nameAr = data.profile.nameEn = data.profile.nameZh = e.target.value; };
+  $('p-palette').onchange = e => { data.profile.palette = e.target.value; };
+  ['tagAr','tagEn','tagZh','cvUrl'].forEach(k => { $('p-' + k).oninput = e => { data.profile[k] = e.target.value; }; });
+  $('p-available').onchange = e => { data.profile.available = e.target.value === 'true'; };
+  ['phone','whatsapp','email','other','facebook','instagram','youtube','tiktok','github','linkedin'].forEach(k => {
+    $('c-' + k).oninput = e => { data.profile[k] = e.target.value; };
+  });
+}
+
+function previewMedia(x) {
+  if (x.videoUrl) return `<video src="${esc(x.videoUrl)}" muted loop autoplay playsinline></video>`;
+  if (x.bannerUrl) return `<img src="${esc(x.bannerUrl)}" alt="">`;
+  return 'لا توجد ميديا';
+}
+
+function renderProjects() {
+  $('prjList').innerHTML = (data.projects || []).map((x, i) => `
+    <div class="item" data-i="${i}">
+      <div class="ihead">
+        <b>${esc(x.titleAr || x.titleEn || ('مشروع ' + (i+1)))}</b>
+        <button class="ib" data-a="up" type="button">↑</button>
+        <button class="ib" data-a="down" type="button">↓</button>
+        <button class="ib del" data-a="del" type="button">حذف</button>
+      </div>
+      <div class="row3">
+        <label>الاسم (عربي)<input data-k="titleAr" value="${esc(x.titleAr)}"></label>
+        <label>Title (EN)<input data-k="titleEn" dir="ltr" value="${esc(x.titleEn)}"></label>
+        <label>名称 (中文)<input data-k="titleZh" dir="ltr" value="${esc(x.titleZh || '')}"></label>
+      </div>
+      <div class="row3">
+        <label>الوصف (عربي)<textarea data-k="descAr">${esc(x.descAr)}</textarea></label>
+        <label>Description (EN)<textarea data-k="descEn" dir="ltr">${esc(x.descEn)}</textarea></label>
+        <label>描述 (中文)<textarea data-k="descZh" dir="ltr">${esc(x.descZh || '')}</textarea></label>
+      </div>
+      <div class="row3">
+        <label>الرابط المباشر (https://)<input data-k="url" dir="ltr" value="${esc(x.url)}"></label>
+        <label>الوسوم (افصل بفاصلة)<input data-k="tags" dir="ltr" value="${esc(x.tags)}"></label>
+        <label>العميل / التصنيف<input data-k="client" dir="ltr" value="${esc(x.client || '')}"></label>
+      </div>
+      <div class="upbar">
+        <div class="up-prev">${previewMedia(x)}</div>
+        <label class="up-btn">📷 رفع صورة غلاف<input type="file" accept="image/*" data-up="bannerUrl" hidden></label>
+        <label class="up-btn">📱 رفع صورة موبايل<input type="file" accept="image/*" data-up="phoneUrl" hidden></label>
+        <label class="up-btn">🎬 رفع فيديو MP4<input type="file" accept="video/*" data-up="videoUrl" hidden></label>
+        ${x.videoUrl ? '<button class="ib del" data-a="clearVid" type="button">حذف الفيديو</button>' : ''}
+        ${x.phoneUrl ? '<button class="ib del" data-a="clearPh" type="button">حذف صورة الموبايل</button>' : ''}
+      </div>
+    </div>`).join('');
+}
+
+$('prjList').addEventListener('input', e => {
+  const it = e.target.closest('.item'), k = e.target.dataset.k;
+  if (!it || !k) return;
+  data.projects[+it.dataset.i][k] = e.target.value;
+});
+
+$('prjList').addEventListener('change', async e => {
+  const field = e.target.dataset.up;
+  if (!field) return;
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  const idx = +e.target.closest('.item').dataset.i;
+  toast('جاري رفع الملف (' + (f.size / 1024 / 1024).toFixed(1) + ' MB)...');
+  const fd = new FormData();
+  fd.append('file', f);
+  try {
+    const r = await fetch('/api/upload', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token }, body: fd });
+    const res = await r.json();
+    if (!r.ok) { toast('خطأ في الرفع: ' + (res.error || r.status)); return; }
+    const p = data.projects[idx];
+    p[field] = res.url;
+    p.gallery = [p.bannerUrl, p.phoneUrl].filter(Boolean);
+    renderProjects();
+    toast('تم الرفع بنجاح ✓ اضغط «حفظ ونشر لايف» عشان يظهر للزوار');
+  } catch (err) {
+    toast('فشل الاتصال بالسيرفر أثناء الرفع');
+  }
+});
+
+$('prjList').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const i = +b.closest('.item').dataset.i, a = data.projects;
+  if (b.dataset.a === 'up' && i > 0) [a[i-1], a[i]] = [a[i], a[i-1]];
+  else if (b.dataset.a === 'down' && i < a.length - 1) [a[i+1], a[i]] = [a[i], a[i+1]];
+  else if (b.dataset.a === 'del') a.splice(i, 1);
+  else if (b.dataset.a === 'clearVid') a[i].videoUrl = '';
+  else if (b.dataset.a === 'clearPh') { a[i].phoneUrl = ''; a[i].gallery = [a[i].bannerUrl].filter(Boolean); }
+  if (data.stats && data.stats[0]) data.stats[0].val = String(a.length);
+  renderProjects(); renderStats();
+});
+
+$('addPrj').onclick = () => {
+  data.projects.unshift({
+    id: 'p' + Date.now().toString(36),
+    titleAr: 'مشروع جديد', titleEn: 'New Project', titleZh: '新项目',
+    descAr: '', descEn: '', descZh: '',
+    client: 'PixOra', year: String(new Date().getFullYear()),
+    url: '', bannerUrl: '', phoneUrl: '', videoUrl: '', gallery: [],
+    tags: 'Web, Dashboard', hue: Math.floor(Math.random() * 360)
+  });
+  if (data.stats && data.stats[0]) data.stats[0].val = String(data.projects.length);
+  renderProjects(); renderStats();
+  toast('تمت إضافة مشروع جديد — ارفع صوره واضغط «حفظ ونشر لايف»');
+};
+
+function renderStats() {
+  $('statsList').innerHTML = (data.stats || []).map((s, i) => `
+    <div class="row3" data-si="${i}">
+      <label>القيمة<input data-sk="val" dir="ltr" value="${esc(s.val)}"></label>
+      <label>الوصف (عربي)<input data-sk="ar" value="${esc(s.ar)}"></label>
+      <label>Label (EN)<input data-sk="en" dir="ltr" value="${esc(s.en)}"></label>
+    </div>`).join('');
+}
+$('statsList').addEventListener('input', e => {
+  const row = e.target.closest('[data-si]'), k = e.target.dataset.sk;
+  if (row && k) data.stats[+row.dataset.si][k] = e.target.value;
+});
+
+function renderServices() {
+  $('svcList').innerHTML = (data.services || []).map((s, i) => `
+    <div class="item" data-sv="${i}">
+      <div class="ihead"><b>خدمة ${i+1}</b><button class="ib del" data-sa="del" type="button">حذف</button></div>
+      <div class="row3">
+        <label>عربي<input data-svk="ar" value="${esc(s.ar)}"></label>
+        <label>English<input data-svk="en" dir="ltr" value="${esc(s.en)}"></label>
+        <label>中文<input data-svk="zh" dir="ltr" value="${esc(s.zh || '')}"></label>
+      </div>
+      <div class="row3">
+        <label>الوصف (عربي)<textarea data-svk="dAr">${esc(s.dAr)}</textarea></label>
+        <label>Description (EN)<textarea data-svk="dEn" dir="ltr">${esc(s.dEn)}</textarea></label>
+        <label>描述 (中文)<textarea data-svk="dZh" dir="ltr">${esc(s.dZh || '')}</textarea></label>
+      </div>
+    </div>`).join('');
+}
+$('svcList').addEventListener('input', e => {
+  const it = e.target.closest('[data-sv]'), k = e.target.dataset.svk;
+  if (it && k) data.services[+it.dataset.sv][k] = e.target.value;
+});
+$('svcList').addEventListener('click', e => {
+  const b = e.target.closest('[data-sa="del"]'); if (!b) return;
+  data.services.splice(+b.closest('[data-sv]').dataset.sv, 1); renderServices();
+});
+$('addSvc').onclick = () => { data.services.push({ ar:'', en:'', zh:'', dAr:'', dEn:'', dZh:'' }); renderServices(); };
+
+$('publishBtn').onclick = async () => {
+  $('publishBtn').disabled = true;
+  toast('جاري النشر لايف على Cloudflare...');
+  try {
+    const r = await fetch('/api/data', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify(data)
+    });
+    if (r.ok) toast('تم الحفظ والنشر لايف بنجاح 🚀 افتح الموقع وشوف التحديث فوراً');
+    else toast('ما اتحفظش (تأكد من تسجيل الدخول)');
+  } catch {
+    toast('تعذر الاتصال بالسيرفر');
+  }
+  $('publishBtn').disabled = false;
+};
+
+$('exportBtn').onclick = () => {
+  const out = 'window.PORTFOLIO_DATA = ' + JSON.stringify(data, null, 2) + ';\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([out], { type: 'application/javascript;charset=utf-8' }));
+  a.download = 'data.js'; a.click();
+  toast('تم تنزيل نسخة احتياطية من data.js ✓');
+};
+
+init();
+</script>
+</body>
+</html>
