@@ -424,13 +424,39 @@
   });
 
   function tilt() {
-    if (reduce || !matchMedia('(pointer:fine)').matches) return;
-    document.querySelectorAll('.proj').forEach(c => {
+    if (reduce) return;
+    const cards = document.querySelectorAll('.proj,.sv,.pstep,.stat');
+    const apply3D = (c, clientX, clientY, boost) => {
+      const r = c.getBoundingClientRect();
+      const px = Math.max(0, Math.min(r.width, clientX - r.left));
+      const py = Math.max(0, Math.min(r.height, clientY - r.top));
+      const nx = px / r.width - .5, ny = py / r.height - .5;
+      c.style.setProperty('--mx', px + 'px');
+      c.style.setProperty('--my', py + 'px');
+      c.classList.add('is-3d');
+      const deg = boost ? 9 : 7.5;
+      c.style.transform = 'perspective(950px) translateY(-8px) scale(1.024) rotateY(' + (nx * deg).toFixed(2) + 'deg) rotateX(' + (-ny * deg).toFixed(2) + 'deg)';
+    };
+    const reset3D = c => {
+      c.classList.remove('is-3d');
+      c.style.transform = '';
+    };
+    cards.forEach(c => {
       c.onpointermove = e => {
-        const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        c.style.transform = 'perspective(900px) rotateY(' + (x * 5) + 'deg) rotateX(' + (-y * 5) + 'deg)';
+        if (e.pointerType === 'touch') return;
+        apply3D(c, e.clientX, e.clientY, false);
       };
-      c.onpointerleave = () => { c.style.transform = ''; };
+      c.onpointerleave = () => reset3D(c);
+      c.ontouchstart = e => {
+        if (!e.touches || !e.touches[0]) return;
+        apply3D(c, e.touches[0].clientX, e.touches[0].clientY, true);
+      };
+      c.ontouchmove = e => {
+        if (!e.touches || !e.touches[0]) return;
+        apply3D(c, e.touches[0].clientX, e.touches[0].clientY, true);
+      };
+      c.ontouchend = () => setTimeout(() => reset3D(c), 240);
+      c.ontouchcancel = () => reset3D(c);
     });
   }
 
@@ -440,6 +466,20 @@
     if (motionCtx) motionCtx.revert();
     motionCtx = G.context(() => {
       G.to('#m1', { xPercent: -33.33, ease: 'none', scrollTrigger: { trigger: '.marq', start: 'top bottom', end: 'bottom top', scrub: true } });
+      const pages = ['#top', '#services', '#projects', '#process', '#contact'].map(s => document.querySelector(s)).filter(Boolean);
+      pages.forEach((pg, i) => {
+        const next = pages[i + 1];
+        if (!next) return;
+        G.fromTo(pg,
+          { scale: 1, filter: 'brightness(1)' },
+          {
+            scale: 0.92,
+            filter: 'brightness(0.55)',
+            ease: 'none',
+            scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 15%', scrub: true }
+          }
+        );
+      });
       G.utils.toArray('.rv,.proj').forEach(el => G.from(el, { y: 26, duration: .7, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 94%', once: true } }));
     });
     requestAnimationFrame(() => ST.refresh());
