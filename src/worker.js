@@ -1,4 +1,5 @@
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // 20 MB (KV max is 25 MiB)
+const MAX_REVIEWS = 150;
 
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
@@ -16,6 +17,44 @@ function checkAuth(request, env) {
   let diff = 0;
   for (let i = 0; i < token.length; i++) diff |= token.charCodeAt(i) ^ expected.charCodeAt(i);
   return diff === 0;
+}
+
+function cleanText(val, maxLen) {
+  return String(val || '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+}
+
+async function getReviews(env) {
+  const raw = await env.PORTFOLIO_KV.get('reviews_data');
+  if (!raw) return [];
+  try {
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+async function getReviewsConfig(env) {
+  const raw = await env.PORTFOLIO_KV.get('reviews_config');
+  if (!raw) return { autoApprove: true };
+  try {
+    const cfg = JSON.parse(raw);
+    return { autoApprove: cfg.autoApprove !== false };
+  } catch {
+    return { autoApprove: true };
+  }
+}
+
+function calcStats(list) {
+  const approved = list.filter(r => r.approved !== false);
+  const count = approved.length;
+  const avg = count ? +(approved.reduce((s, r) => s + (Number(r.rating) || 5), 0) / count).toFixed(1) : 0;
+  return { count, average: avg };
 }
 
 export default {
@@ -83,7 +122,86 @@ export default {
       });
     }
 
-    // 6. Serve static assets (index.html, admin.html, vendor/, assets/)
+    // 6. Client Reviews & Star Ratings API
+    if (pathname === '/api/reviews' && request.method === 'GET') {
+      const isAdmin = checkAuth(request, env);
+      const [all, cfg] = await Promise.all([getReviews(env), getReviewsConfig(env)]);
+      const visible = isAdmin ? all : all.filter(r => r.approved !== false);
+      return json({ reviews: visible, stats: calcStats(all), autoApprove: cfg.autoApprove });
+    }
+
+    if (pathname === '/api/reviews' && request.method === 'POST') {
+      let body;
+      try { body = await request.json(); } catch { return json({ error: 'Invalid JSON' }, 400); }
+      // Honeypot anti-bot check
+      if (body && String(body.website || '').trim() !== '') {
+        return json({ ok: true, autoPublished: true });
+      }
+      const name = cleanText(body?.name, 60);
+      const project = cleanText(body?.project, 70);
+      const comment = cleanText(body?.comment, 500);
+      const rating = Math.min(5, Math.max(1, Math.round(Number(body?.rating) || 5)));
+
+      if (name.length < 2) return json({ error: 'يرجى كتابة الاسم (حرفين على الأقل)' }, 400);
+      if (comment.length < 4) return json({ error: 'يرجى كتابة تعليق أو ملاحظة واضحة' }, 400);
+
+      // Rate-limit per IP (1 review every 90 seconds)
+      const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+      const rlKey = 'rl:review:' + ip.replace(/[^a-zA-Z0-9.:]/g, '').slice(0, 64);
+      const hit = await env.PORTFOLIO_KV.get(rlKey);
+      if (hit) {
+        return json({ error: 'تم إرسال تقييم بالفعل قبل قليل، يرجى الانتظار دقيقة قبل إرسال تقييم جديد.' }, 429);
+      }
+
+      const [all, cfg] = await Promise.all([getReviews(env), getReviewsConfig(env)]);
+      const review = {
+        id: 'rv-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+        name,
+        project,
+        rating,
+        comment,
+        approved: cfg.autoApprove !== false,
+        createdAt: new Date().toISOString()
+      };
+
+      const next = [review, ...all].slice(0, MAX_REVIEWS);
+      await Promise.all([
+        env.PORTFOLIO_KV.put('reviews_data', JSON.stringify(next)),
+        env.PORTFOLIO_KV.put(rlKey, '1', { expirationTtl: 90 })
+      ]);
+
+      return json({ ok: true, review, autoPublished: review.approved, stats: calcStats(next) }, 201);
+    }
+
+    if (pathname.startsWith('/api/reviews/') && (request.method === 'DELETE' || request.method === 'PATCH')) {
+      if (!checkAuth(request, env)) return json({ error: 'Unauthorized' }, 401);
+      const id = pathname.slice('/api/reviews/'.length);
+      if (!/^[\w-]{4,60}$/.test(id)) return json({ error: 'Bad review id' }, 400);
+      const all = await getReviews(env);
+
+      if (request.method === 'DELETE') {
+        const next = all.filter(r => r.id !== id);
+        await env.PORTFOLIO_KV.put('reviews_data', JSON.stringify(next));
+        return json({ ok: true, stats: calcStats(next) });
+      }
+
+      let body = {};
+      try { body = await request.json(); } catch {}
+      const next = all.map(r => r.id === id ? { ...r, approved: Boolean(body.approved) } : r);
+      await env.PORTFOLIO_KV.put('reviews_data', JSON.stringify(next));
+      return json({ ok: true, stats: calcStats(next) });
+    }
+
+    if (pathname === '/api/reviews-config' && request.method === 'POST') {
+      if (!checkAuth(request, env)) return json({ error: 'Unauthorized' }, 401);
+      let body = {};
+      try { body = await request.json(); } catch { return json({ error: 'Invalid JSON' }, 400); }
+      const cfg = { autoApprove: body.autoApprove !== false };
+      await env.PORTFOLIO_KV.put('reviews_config', JSON.stringify(cfg));
+      return json({ ok: true, ...cfg });
+    }
+
+    // 7. Serve static assets (index.html, admin.html, vendor/, assets/)
     return env.ASSETS.fetch(request);
   }
 };

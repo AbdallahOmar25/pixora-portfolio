@@ -65,6 +65,7 @@
     <button type="button" data-t="profile">البيانات والألوان</button>
     <button type="button" data-t="services">الخدمات والإحصائيات</button>
     <button type="button" data-t="contacts">التواصل والروابط</button>
+    <button type="button" data-t="reviews">⭐ التقييمات والملاحظات</button>
   </div>
 
   <section class="abox on" id="tab-projects">
@@ -137,6 +138,23 @@
       <label>لينكدإن<input id="c-linkedin" dir="ltr"></label>
     </div>
   </section>
+
+  <section class="abox" id="tab-reviews">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+      <div>
+        <h3 style="margin:0;font-size:18px">إدارة تقييمات وملاحظات العملاء</h3>
+        <p class="ehint" style="margin:4px 0 0">أي عميل يكتب تقييم على الموقع بيظهر هنا تلقائياً. تقدر تحذف أو تخفي أي تعليق بضغطة واحدة.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select id="rvAutoMode" style="width:auto;min-height:40px">
+          <option value="true">نشر تلقائي فوري (مُفعّل)</option>
+          <option value="false">مراجعة وموافقة قبل النشر</option>
+        </select>
+        <button class="btn sm ghost" id="rvRefreshBtn" type="button">تحديث ↻</button>
+      </div>
+    </div>
+    <div id="rvAdminList"></div>
+  </section>
 </div>
 
 <div class="status-bar" id="toast"></div>
@@ -167,7 +185,7 @@ $('loginForm').onsubmit = async e => {
       token = pwd;
       sessionStorage.setItem('px_admin_token', token);
       $('lock').hidden = true;
-      toast('أهلاً يا باشمهندس ✓');
+      toast('أهلاً يا باشمهندس ✓'); loadReviews();
     } else {
       $('loginErr').textContent = 'كلمة المرور غير صحيحة';
     }
@@ -185,7 +203,7 @@ async function init() {
   if (token) {
     try { if (await verifyToken(token)) $('lock').hidden = true; else { token = ''; sessionStorage.removeItem('px_admin_token'); } } catch {}
   }
-  fillProfile(); bindProfile(); renderProjects(); renderStats(); renderServices();
+  fillProfile(); bindProfile(); renderProjects(); renderStats(); renderServices(); if (token) loadReviews();
 }
 
 $('tabs').addEventListener('click', e => {
@@ -379,6 +397,94 @@ $('exportBtn').onclick = () => {
   toast('تم تنزيل نسخة احتياطية من data.js ✓');
 };
 
+let adminReviews = [];
+async function loadReviews() {
+  const box = $('rvAdminList');
+  if (!box) return;
+  box.innerHTML = '<p class="ehint">جاري تحميل التقييمات...</p>';
+  try {
+    const r = await fetch('/api/reviews', {
+      cache: 'no-store',
+      headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+    });
+    const j = await r.json();
+    adminReviews = Array.isArray(j.reviews) ? j.reviews : [];
+    if ($('rvAutoMode') && typeof j.autoApprove === 'boolean') {
+      $('rvAutoMode').value = String(j.autoApprove);
+    }
+    renderAdminReviews();
+  } catch {
+    box.innerHTML = '<p class="ehint">تعذر تحميل التقييمات.</p>';
+  }
+}
+
+function renderAdminReviews() {
+  const box = $('rvAdminList');
+  if (!box) return;
+  if (!adminReviews.length) {
+    box.innerHTML = '<div class="item" style="text-align:center;color:var(--mute)">لا توجد تقييمات بعد — أول ما عميل يكتب تقييم على الموقع هيظهر هنا فوراً.</div>';
+    return;
+  }
+  box.innerHTML = adminReviews.map(r => {
+    const stars = '★'.repeat(Math.min(5, Math.max(1, Number(r.rating) || 5)));
+    const vis = r.approved !== false;
+    const dt = r.createdAt ? new Date(r.createdAt).toLocaleString('ar-EG') : '';
+    return '<div class="item" data-rid="' + esc(r.id) + '">' +
+      '<div class="ihead">' +
+        '<b>' + esc(r.name) + (r.project ? ' <small style="color:var(--mute);font-weight:400">· ' + esc(r.project) + '</small>' : '') + '</b>' +
+        '<span style="color:#fbbf24;direction:ltr;font-size:15px">' + stars + '</span>' +
+        '<span style="font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:' + (vis ? '#4ade80' : '#fbbf24') + '">' + (vis ? 'منشور' : 'مخفي / بانتظار الموافقة') + '</span>' +
+        '<button class="ib" data-ra="toggle" data-vis="' + (vis ? '1' : '0') + '" type="button">' + (vis ? 'إخفاء' : 'نشر ✓') + '</button>' +
+        '<button class="ib del" data-ra="del" type="button">حذف 🗑</button>' +
+      '</div>' +
+      '<p style="margin:0 0 8px;color:var(--ink);line-height:1.6">' + esc(r.comment) + '</p>' +
+      '<small style="color:var(--mute);direction:ltr;display:block">' + esc(dt) + '</small>' +
+    '</div>';
+  }).join('');
+}
+
+if ($('rvRefreshBtn')) $('rvRefreshBtn').onclick = loadReviews;
+if ($('rvAutoMode')) {
+  $('rvAutoMode').onchange = async e => {
+    const autoApprove = e.target.value === 'true';
+    try {
+      const r = await fetch('/api/reviews-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ autoApprove })
+      });
+      toast(r.ok ? (autoApprove ? 'تم تفعيل النشر التلقائي الفوري ✓' : 'تم تفعيل المراجعة قبل النشر ✓') : 'تأكد من تسجيل الدخول');
+    } catch { toast('تعذر حفظ الإعداد'); }
+  };
+}
+if ($('rvAdminList')) {
+  $('rvAdminList').addEventListener('click', async e => {
+    const b = e.target.closest('[data-ra]'); if (!b) return;
+    const it = b.closest('[data-rid]'); if (!it) return;
+    const id = it.dataset.rid;
+    const act = b.dataset.ra;
+    if (act === 'del') {
+      const r = await fetch('/api/reviews/' + encodeURIComponent(id), {
+        method: 'DELETE',
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      if (r.ok) { adminReviews = adminReviews.filter(x => x.id !== id); renderAdminReviews(); toast('تم حذف التقييم ✓'); }
+      else toast('تعذر الحذف');
+    } else if (act === 'toggle') {
+      const nextApproved = b.dataset.vis !== '1';
+      const r = await fetch('/api/reviews/' + encodeURIComponent(id), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ approved: nextApproved })
+      });
+      if (r.ok) {
+        adminReviews = adminReviews.map(x => x.id === id ? { ...x, approved: nextApproved } : x);
+        renderAdminReviews();
+        toast(nextApproved ? 'تم نشر التقييم ✓' : 'تم إخفاء التقييم ✓');
+      } else toast('تعذر التحديث');
+    }
+  });
+}
 init();
 </script>
 </body>

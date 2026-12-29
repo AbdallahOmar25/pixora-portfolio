@@ -74,7 +74,7 @@
     ctK: 'Contact', ctT: "Let's Build Something Great",
     ctS: 'Share your idea and I will get back to you within 24 hours.',
     cfName: 'Your Name', cfEmail: 'Email Address', cfType: 'Project Type',
-    cfMsg: 'Project Details', cfSend: 'Send Message', waBtn: 'WhatsApp', cardBtn: '🪪 Digital Card · QR', cardTitle: 'Digital Engineer Card', made: 'Crafted with care'
+    cfMsg: 'Project Details', cfSend: 'Send Message', waBtn: 'WhatsApp', cardBtn: '🪪 Digital Card · QR', cardTitle: 'Digital Engineer Card', rvAddBtn: '⭐ Leave a Review', rvModalT: 'Share Your Review & Rating', rvRate: 'Star Rating', rvName: 'Your Name', rvProj: 'Project or Role (Optional)', rvComment: 'Your Review / Feedback', rvSubmit: 'Publish Review', made: 'Crafted with care'
   };
   const ZH = {
     skip: '跳过 ✕', nReel: '作品集视频', nServices: '服务', nProjects: '精选项目',
@@ -92,7 +92,7 @@
     ctK: '联系我', ctT: '开启你的下一个项目',
     ctS: '告诉我你的想法，我将在 24 小时内回复。',
     cfName: '您的称呼', cfEmail: '电子邮箱', cfType: '项目类型',
-    cfMsg: '项目需求描述', cfSend: '发送消息', waBtn: 'WhatsApp', cardBtn: '🪪 电子名片 · QR', cardTitle: '工程师电子名片', made: '精工打造'
+    cfMsg: '项目需求描述', cfSend: '发送消息', waBtn: 'WhatsApp', cardBtn: '🪪 电子名片 · QR', cardTitle: '工程师电子名片', rvAddBtn: '⭐ 撰写评价', rvModalT: '分享您的合作评价', rvRate: '星级评分', rvName: '您的姓名', rvProj: '合作项目或职位（选填）', rvComment: '评价与反馈', rvSubmit: '立即发布评价', made: '精工打造'
   };
   const AR = {};
   document.querySelectorAll('[data-i]').forEach(e => { if (!AR[e.dataset.i]) AR[e.dataset.i] = e.textContent; });
@@ -255,11 +255,7 @@
     $('pgrid').innerHTML = (d.process || []).map(ps =>
       '<article class="pstep rv"><i>' + esc(ps.step) + '</i><h3>' + esc(T(ps.ar, ps.en, ps.zh || ps.en)) + '</h3><p>' + esc(T(ps.dAr, ps.dEn, ps.dZh || ps.dEn)) + '</p></article>'
     ).join('');
-    const tests = d.testimonials || [];
-    $('testWrap').hidden = !tests.length;
-    $('tgrid').innerHTML = tests.map(t =>
-      '<article class="tcard rv"><blockquote>“' + esc(rtl() ? t.quoteAr : t.quoteEn) + '”</blockquote><div class="tauth"><b>' + esc(rtl() ? t.authorAr : t.authorEn) + '</b><small>' + esc(rtl() ? t.roleAr : t.roleEn) + '</small></div></article>'
-    ).join('');
+    renderReviews();
 
     if ($('bio')) $('bio').textContent = L(p, 'bio');
     const ph = safeUrl(p.photoUrl);
@@ -1118,7 +1114,7 @@
   };
 
   addEventListener('keydown', e => {
-    if (e.key === 'Escape') { closeMenu(); earth && earth.close(); closeModal('reelModal'); closeModal('projModal'); closeModal('cardModal'); if (edOpen) closeEd(); }
+    if (e.key === 'Escape') { closeMenu(); earth && earth.close(); closeModal('reelModal'); closeModal('projModal'); closeModal('cardModal'); closeModal('reviewModal'); if (edOpen) closeEd(); }
   });
 
   /* ---------- Magic Touches: Progress Bar, Spotlight (Desktop + Mobile Scroll), Counters, QR Card ---------- */
@@ -1224,6 +1220,161 @@
       };
     }
   }
+  /* ---------- Live Client Reviews & Star Ratings (Cloudflare KV) ---------- */
+  let liveReviews = [];
+  let reviewStats = { count: 0, average: 0 };
+  let pickedRating = 5;
+
+  function formatReviewDate(iso) {
+    if (!iso) return '';
+    try {
+      const d = new Date(iso);
+      const loc = lang === 'ar' ? 'ar-EG' : (lang === 'zh' ? 'zh-CN' : 'en-US');
+      return d.toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' });
+    } catch { return ''; }
+  }
+
+  function renderStarsHtml(n) {
+    const k = Math.min(5, Math.max(1, Math.round(Number(n) || 5)));
+    return '★'.repeat(k) + '<span class="dim">' + '★'.repeat(5 - k) + '</span>';
+  }
+
+  function renderReviews() {
+    const wrap = $('testWrap'), grid = $('tgrid'), sum = $('rvSummary');
+    if (!wrap || !grid) return;
+    wrap.hidden = false;
+
+    const cnt = reviewStats.count || liveReviews.length;
+    const avg = reviewStats.average || (cnt ? +(liveReviews.reduce((s, r) => s + (Number(r.rating) || 5), 0) / cnt).toFixed(1) : 0);
+
+    if (sum) {
+      if (cnt > 0) {
+        sum.innerHTML =
+          '<span class="rv-avg">★ ' + esc(avg.toFixed(1)) + ' / 5</span>' +
+          '<span class="rv-cnt">· ' + esc(cnt) + ' ' + esc(T(cnt === 1 ? 'تقييم عميل' : 'تقييمات عملاء', cnt === 1 ? 'Client Review' : 'Client Reviews', '条客户评价')) + '</span>';
+      } else {
+        sum.innerHTML = '<span class="rv-avg">★★★★★</span><span class="rv-cnt">' + esc(T('كن أول عميل يترك تقييمه', 'Be the first client to leave a review', '成为第一位留下评价的客户')) + '</span>';
+      }
+    }
+
+    if (!liveReviews.length) {
+      grid.innerHTML =
+        '<div class="rv-empty">' +
+          '<div style="font-size:28px;color:#fbbf24">★★★★★</div>' +
+          '<p style="margin:0;font-size:15px">' + esc(T('هل أنجزنا مشروعاً معاً؟ شارك رأيك وتقييمك ليظهر مباشرة هنا.', 'Worked together on a project? Share your feedback and rating to appear live here.', '曾一起合作过项目？欢迎分享您的评价，提交后将实时展示。')) + '</p>' +
+          '<button class="btn sm ghost" type="button" id="rvEmptyCta">' + esc(T('⭐ اكتب أول تقييم', '⭐ Write the First Review', '⭐ 撰写首条评价')) + '</button>' +
+        '</div>';
+      const cta = $('rvEmptyCta');
+      if (cta) cta.onclick = () => openModal('reviewModal');
+    } else {
+      grid.innerHTML = liveReviews.map(r => {
+        const ini = (String(r.name || 'C').trim()[0] || 'C').toUpperCase();
+        return '<article class="rcard">' +
+          '<div class="rcard-top">' +
+            '<div class="rcard-av" aria-hidden="true">' + esc(ini) + '</div>' +
+            '<div class="rcard-meta"><b>' + esc(r.name) + '</b>' + (r.project ? '<small>' + esc(r.project) + '</small>' : '') + '</div>' +
+            '<div class="rcard-stars" aria-label="' + esc(r.rating) + ' / 5">' + renderStarsHtml(r.rating) + '</div>' +
+          '</div>' +
+          '<p class="rcard-body">“' + esc(r.comment) + '”</p>' +
+          '<div class="rcard-date">' + esc(formatReviewDate(r.createdAt)) + '</div>' +
+        '</article>';
+      }).join('');
+    }
+    if (typeof syncStickyPages === 'function') setTimeout(syncStickyPages, 60);
+  }
+
+  function initReviews() {
+    const openBtn = $('openReviewBtn');
+    const starsBox = $('rvStarsPick');
+    const hint = $('rvStarHint');
+    const form = $('reviewForm');
+
+    const paintStars = n => {
+      pickedRating = n;
+      if (starsBox) {
+        starsBox.querySelectorAll('button[data-star]').forEach(b => {
+          b.classList.toggle('on', Number(b.dataset.star) <= n);
+        });
+      }
+      if (hint) hint.textContent = n + ' / 5';
+    };
+    paintStars(5);
+
+    if (starsBox) {
+      starsBox.addEventListener('click', e => {
+        const b = e.target.closest('button[data-star]');
+        if (b) paintStars(Number(b.dataset.star));
+      });
+    }
+
+    if (openBtn) {
+      openBtn.onclick = () => {
+        if ($('rvStatus')) $('rvStatus').textContent = '';
+        paintStars(5);
+        openModal('reviewModal');
+      };
+    }
+
+    if (form) {
+      form.onsubmit = async e => {
+        e.preventDefault();
+        const btn = $('rvSendBtn'), st = $('rvStatus');
+        const payload = {
+          name: $('rv-name').value.trim(),
+          project: $('rv-proj').value.trim(),
+          rating: pickedRating,
+          comment: $('rv-comment').value.trim(),
+          website: $('rv-web') ? $('rv-web').value : ''
+        };
+        if (payload.name.length < 2 || payload.comment.length < 4) {
+          st.textContent = T('يرجى كتابة الاسم وتعليق واضح', 'Please enter your name and review', '请填写姓名与评价内容');
+          return;
+        }
+        btn.disabled = true;
+        st.textContent = T('جاري النشر...', 'Publishing...', '正在发布...');
+        try {
+          const r = await fetch('/api/reviews', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) {
+            st.textContent = j.error || T('تعذر الإرسال، حاول مرة أخرى', 'Could not submit, please retry', '提交失败，请重试');
+          } else {
+            if (j.review && j.autoPublished !== false) {
+              liveReviews = [j.review, ...liveReviews];
+              if (j.stats) reviewStats = j.stats;
+              renderReviews();
+            }
+            form.reset();
+            paintStars(5);
+            st.textContent = j.autoPublished === false
+              ? T('شكراً لك! تم استلام تقييمك وسيظهر بعد المراجعة ✓', 'Thank you! Review received for approval ✓', '感谢评价！审核后将展示 ✓')
+              : T('شكراً لك! تم نشر تقييمك على البورتفوليو فوراً ✓', 'Thank you! Your review is now live ✓', '感谢！您的评价已实时发布 ✓');
+            setTimeout(() => closeModal('reviewModal'), 1100);
+          }
+        } catch {
+          st.textContent = T('خطأ في الاتصال بالإنترنت', 'Network error', '网络错误');
+        }
+        btn.disabled = false;
+      };
+    }
+
+    if (location.protocol.startsWith('http')) {
+      fetch('/api/reviews', { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(j => {
+          if (j && Array.isArray(j.reviews)) {
+            liveReviews = j.reviews;
+            if (j.stats) reviewStats = j.stats;
+            renderReviews();
+          }
+        }).catch(() => {});
+    }
+  }
+
+  initReviews();
   initLenis();
   initMagicTouches();
   initCornerLogo();

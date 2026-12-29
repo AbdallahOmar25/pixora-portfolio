@@ -107,8 +107,14 @@
     <p class="kick" data-i="procK">كيف نعمل معاً</p>
     <h2 class="rv" data-i="procT">خطوات واضحة لنتيجة مبهرة</h2>
     <div class="pgrid" id="pgrid"></div>
-    <div id="testWrap">
-      <p class="kick" style="margin-top:64px" data-i="testK">آراء العملاء</p>
+    <div id="testWrap" class="rv-wrap">
+      <div class="rv-head">
+        <div>
+          <p class="kick" data-i="testK">آراء وتقييمات العملاء</p>
+          <div class="rv-summary" id="rvSummary"></div>
+        </div>
+        <button class="btn solid sm" id="openReviewBtn" type="button" data-i="rvAddBtn">⭐ أضف تقييمك</button>
+      </div>
       <div class="tgrid" id="tgrid"></div>
     </div>
   </div></section>
@@ -149,6 +155,37 @@
 </div>
 </div>
 
+<!-- Client Review Modal -->
+<div class="modal" id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="reviewModalT">
+  <div class="mbox" style="max-width:520px">
+    <div class="mhead"><h3 id="reviewModalT" data-i="rvModalT">أضف تقييمك وملاحظاتك</h3><button class="ib" data-close="reviewModal" type="button" aria-label="Close">✕</button></div>
+    <div class="mbody">
+      <form id="reviewForm" class="rv-form">
+        <div class="rv-rate-box">
+          <span class="rv-rate-lbl" data-i="rvRate">التقييم بالنجوم</span>
+          <div class="rv-stars-pick" id="rvStarsPick" role="radiogroup" aria-label="Rating">
+            <button type="button" data-star="1" aria-label="1 star">★</button>
+            <button type="button" data-star="2" aria-label="2 stars">★</button>
+            <button type="button" data-star="3" aria-label="3 stars">★</button>
+            <button type="button" data-star="4" aria-label="4 stars">★</button>
+            <button type="button" data-star="5" aria-label="5 stars">★</button>
+          </div>
+          <small id="rvStarHint">5 / 5</small>
+        </div>
+        <div class="row">
+          <label><span data-i="rvName">الاسم</span><input id="rv-name" required minlength="2" maxlength="60" autocomplete="name"></label>
+          <label><span data-i="rvProj">المشروع أو الصفة (اختياري)</span><input id="rv-proj" maxlength="70"></label>
+        </div>
+        <label><span data-i="rvComment">تعليقك وملاحظاتك</span><textarea id="rv-comment" required minlength="4" maxlength="500"></textarea></label>
+        <input id="rv-web" type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;height:0;width:0" aria-hidden="true">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <button class="btn solid" id="rvSendBtn" type="submit" data-i="rvSubmit">نشر التقييم الآن</button>
+          <span class="msg" id="rvStatus"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 <!-- Digital Engineer Card Modal -->
 <div class="modal" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="cardModalT">
   <div class="mbox" style="max-width:440px">
