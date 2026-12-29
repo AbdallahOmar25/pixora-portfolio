@@ -14,7 +14,6 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="scrollProg" aria-hidden="true"></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div class="grain" aria-hidden="true"></div>
 <div class="vig" aria-hidden="true"></div>
@@ -62,7 +61,12 @@
 </div>
 
 <main>
-  <header class="hero pad" id="top">
+    <section class="cover-slide pad" id="coverSlide">
+    <div class="cover-inner">
+      <div class="cover-hint"><b></b><span data-i="scroll">مرّر للأسفل</span></div>
+    </div>
+  </section>
+<header class="hero pad" id="top">
   <div class="hero__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="wrap">
     <div class="avail" id="availBadge"><i></i><span id="availTxt">متاح لمشاريع جديدة</span></div>
     <p class="roles"><i></i><span id="roles">3D Motion · 3D Framer · 3D UI/UX Design · Motion UI/UX</span></p>

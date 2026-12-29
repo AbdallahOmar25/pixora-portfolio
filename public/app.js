@@ -466,7 +466,7 @@
     if (motionCtx) motionCtx.revert();
     motionCtx = G.context(() => {
       G.to('#m1', { xPercent: -33.33, ease: 'none', scrollTrigger: { trigger: '.marq', start: 'top bottom', end: 'bottom top', scrub: true } });
-      const pages = ['#top', '#services', '#projects', '#process', '#contact'].map(s => document.querySelector(s)).filter(Boolean);
+      const pages = ['#coverSlide', '#top', '#services', '#projects', '#process', '#contact'].map(s => document.querySelector(s)).filter(Boolean);
       pages.forEach((pg, i) => {
         const next = pages[i + 1];
         if (!next) return;
@@ -775,13 +775,14 @@
     }
 
     const K = {
-      top: { x: 2.3, y: .5, s: .88, ry: -.15, rx: 0, cz: 10, op: 1 },
+      coverSlide: { x: 0, y: .12, s: 1.12, ry: 0, rx: 0, cz: 9.2, op: 1 },
+      top: { x: 2.3, y: .5, s: .82, ry: -.22, rx: .05, cz: 10.8, op: .42 },
       services: { x: 0, y: 0, s: 1, ry: -.5, rx: .15, cz: 11, op: .14 },
       projects: { x: 0, y: .4, s: 1.05, ry: .35, rx: .45, cz: 13, op: .08 },
       process: { x: 0, y: 0, s: .95, ry: .45, rx: -.05, cz: 12, op: .12 },
       contact: { x: 2.2, y: .2, s: .85, ry: -.2, rx: 0, cz: 10, op: .28 }
     };
-    const ids = Object.keys(K), cur = Object.assign({}, K.top);
+    const ids = Object.keys(K), cur = Object.assign({}, K.coverSlide || K.top);
     let mx = 0, my = 0, smx = 0, smy = 0, vis = true, mobile = false;
     addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
     document.addEventListener('visibilitychange', () => { vis = !document.hidden; });
@@ -1062,7 +1063,7 @@
   /* ---------- Magic Touches: Progress Bar, Spotlight (Desktop + Mobile Scroll), Counters, QR Card ---------- */
   function initMagicTouches() {
     // 1. Top Scroll Progress Bar + Mobile Scroll-Driven Card Glow
-    const prog = $('scrollProg');
+    
     const isCoarse = matchMedia('(pointer:coarse)').matches;
     let scrollTick = false;
     function onScrollMagic() {
@@ -1070,7 +1071,7 @@
       const doc = document.documentElement;
       const max = Math.max(1, doc.scrollHeight - innerHeight);
       const pct = Math.min(100, Math.max(0, (scrollY / max) * 100));
-      if (prog) prog.style.width = pct.toFixed(2) + '%';
+      
       if (isCoarse && !reduce) {
         const cards = document.querySelectorAll('.proj,.sv,.pstep,.stat');
         const vh = innerHeight || 800;

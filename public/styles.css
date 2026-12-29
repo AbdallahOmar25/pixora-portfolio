@@ -336,9 +336,6 @@ h1,h2,h3{font-weight:600;letter-spacing:-.01em}
 .earth-menu button.on span{color:var(--on);opacity:.85}
 [hidden]{display:none!important}
 
-/* Magic Touch 1: Top Glowing Scroll Progress Bar */
-#scrollProg{position:fixed;top:0;left:0;height:3px;width:0%;z-index:70;pointer-events:none;background:linear-gradient(90deg,var(--hi,#5ee7ff),var(--ac,#8b5cf6),var(--pk,#e879c9));box-shadow:0 0 12px var(--ac);transition:width .06s linear}
-
 /* Magic Touch 2: Cursor Spotlight (Desktop) & Scroll Glow (Mobile) */
 .proj,.sv,.pstep,.stat{position:relative;overflow:hidden}
 .proj::before,.sv::before,.pstep::before,.stat::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:0;background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--hi,var(--ac)) 20%,transparent),transparent 65%);transition:opacity .35s var(--ease)}
@@ -427,4 +424,30 @@ footer{position:relative;z-index:7}
 }
 .proj.is-3d::before,.sv.is-3d::before,.pstep.is-3d::before,.stat.is-3d::before{
   opacity:1;
+}
+/* === PowerPoint / Keynote Style Slide 1 (PixOra Logo) + Depth Transitions === */
+.cover-slide{
+  position:sticky;
+  top:0;
+  z-index:1;
+  min-height:100svh;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  padding-bottom:clamp(28px,5vh,56px);
+  background:transparent;
+  will-change:transform,filter,opacity;
+  transform-origin:center center;
+}
+.cover-inner{display:flex;flex-direction:column;align-items:center;gap:12px}
+.cover-hint{display:flex;align-items:center;gap:10px;padding:10px 20px;border-radius:999px;border:1px solid color-mix(in srgb,var(--hi,#5ee7ff) 30%,var(--line));background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(12px);font-size:14px;color:var(--ink)}
+.cover-hint b{width:18px;height:28px;border:1.5px solid var(--hi,#5ee7ff);border-radius:10px;position:relative;display:block}
+.cover-hint b::after{content:"";position:absolute;left:50%;top:5px;width:3px;height:6px;margin-left:-1.5px;border-radius:2px;background:var(--hi,#5ee7ff);animation:hs 1.6s infinite}
+
+.hero{
+  z-index:2;
+  border-radius:34px 34px 0 0;
+  box-shadow:0 -28px 80px rgba(0,0,0,.78);
+  border-top:1px solid color-mix(in srgb,var(--hi,var(--ac)) 35%,var(--line));
+  background:color-mix(in srgb,var(--bg) 94%,transparent);
 }
