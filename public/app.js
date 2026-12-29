@@ -460,13 +460,74 @@
     });
   }
 
+  function syncStickyPages() {
+    const isDesktop = innerWidth > 760;
+    document.querySelectorAll('#services,#projects,#process,#contact').forEach(pg => {
+      if (!isDesktop) {
+        pg.style.top = '';
+        pg.style.transformOrigin = '';
+        return;
+      }
+      const overflow = pg.offsetHeight - innerHeight;
+      if (overflow > 4) {
+        pg.style.top = (-overflow) + 'px';
+        pg.style.transformOrigin = 'center bottom';
+      } else {
+        pg.style.top = '0px';
+        pg.style.transformOrigin = 'center top';
+      }
+    });
+  }
+  if (!window.__pxStickyObs) {
+    window.__pxStickyObs = true;
+    addEventListener('resize', () => { syncStickyPages(); ST && ST.refresh(); }, { passive: true });
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(() => { syncStickyPages(); });
+      document.querySelectorAll('#services,#projects,#process,#contact').forEach(el => ro.observe(el));
+    }
+  }
+
   let motionCtx = null;
   function motion() {
+    syncStickyPages();
+    setTimeout(syncStickyPages, 350);
     if (!G || !ST || reduce) return;
     if (motionCtx) motionCtx.revert();
     motionCtx = G.context(() => {
       // Marquee now uses sleek continuous CSS glide
       const pages = ['#coverSlide', '#top', '#services', '#projects', '#process', '#contact'].map(s => document.querySelector(s)).filter(Boolean);
+      const syncStickyOffsets = () => {
+        const isDesktop = innerWidth > 760;
+        pages.forEach(pg => {
+          if (!isDesktop || pg.id === 'coverSlide' || pg.id === 'top') {
+            pg.style.top = '';
+            pg.style.transformOrigin = '';
+            return;
+          }
+          const overflow = pg.offsetHeight - innerHeight;
+          if (overflow > 4) {
+            pg.style.top = (-overflow) + 'px';
+            pg.style.transformOrigin = 'center bottom';
+          } else {
+            pg.style.top = '0px';
+            pg.style.transformOrigin = 'center top';
+          }
+        });
+      };
+      syncStickyOffsets();
+      setTimeout(syncStickyOffsets, 350);
+      if (!window.__pxStickyResize) {
+        window.__pxStickyResize = true;
+        addEventListener('resize', () => {
+          document.querySelectorAll('#services,#projects,#process,#contact').forEach(pg => {
+            if (innerWidth <= 760) { pg.style.top = ''; pg.style.transformOrigin = ''; return; }
+            const overflow = pg.offsetHeight - innerHeight;
+            pg.style.top = overflow > 4 ? (-overflow) + 'px' : '0px';
+            pg.style.transformOrigin = overflow > 4 ? 'center bottom' : 'center top';
+          });
+          ST && ST.refresh();
+        }, { passive: true });
+      }
       pages.forEach((pg, i) => {
         const next = pages[i + 1];
         if (!next) return;
