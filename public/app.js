@@ -465,7 +465,7 @@
     if (!G || !ST || reduce) return;
     if (motionCtx) motionCtx.revert();
     motionCtx = G.context(() => {
-      G.to('#m1', { xPercent: -33.33, ease: 'none', scrollTrigger: { trigger: '.marq', start: 'top bottom', end: 'bottom top', scrub: true } });
+      // Marquee now uses sleek continuous CSS glide
       const pages = ['#coverSlide', '#top', '#services', '#projects', '#process', '#contact'].map(s => document.querySelector(s)).filter(Boolean);
       pages.forEach((pg, i) => {
         const next = pages[i + 1];
