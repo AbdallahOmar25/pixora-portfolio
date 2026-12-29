@@ -38,7 +38,7 @@ window.PORTFOLIO_DATA = {
   },
   "stats": [
     {
-      "val": "3",
+      "val": "6",
       "ar": "مشاريع حيّة منشورة",
       "en": "Live Shipped Projects",
       "zh": "已上线实景项目"
@@ -206,6 +206,81 @@ window.PORTFOLIO_DATA = {
       ],
       "tags": "Web, 3D, UI/UX",
       "hue": 36
+    },
+    {
+      "id": "pixora-command-3d",
+      "titleAr": "PixOra AI Command Center — لوحة عمليات ذكاء اصطناعي 3D",
+      "titleEn": "PixOra AI Command Center — 3D Global Telemetry & AI Copilot",
+      "titleZh": "PixOra AI 指挥中心 — 3D 全球遥测与 AI 助手看板",
+      "descAr": "لوحة قيادة تفاعلية لمتابعة السيرفرات والعمليات العالمية لحظياً بكوكب أرض 3D حقيقي بدقة 4K NASA مع Zoom In/Out، دبابيس مدن حية، ومساعد ذكاء اصطناعي مدمج.",
+      "descEn": "Interactive AI operations dashboard featuring a real 4K NASA 3D Earth with smooth zoom, live city telemetry pins, sparkline KPIs, and an integrated AI Copilot.",
+      "descZh": "交互式 AI 运营指挥看板，搭载 4K NASA 真实 3D 地球、平滑缩放、实时城市节点遥测、动态指标曲线及内置 AI 助手。",
+      "challengeAr": "عرض كمية كبيرة من مؤشرات السيرفرات والذكاء الاصطناعي في شاشة واحدة بطريقة بصرية حية وسهلة القراءة بدون زحمة.",
+      "challengeEn": "Visualizing high-frequency global server telemetry and AI metrics in a single immersive yet readable interface.",
+      "challengeZh": "在单一界面中直观呈现高频全球服务器遥测与 AI 指标，同时保持沉浸感与清晰度。",
+      "resultAr": "بناء مركز قيادة ثلاثي الأبعاد يعمل بسلاسة على الويب والموبايل مع دعم اللغتين العربية والإنجليزية وتحليل فوري عبر الـ Copilot.",
+      "resultEn": "Built a smooth 3D command center for desktop and mobile with bilingual AR/EN support and instant Copilot insights.",
+      "resultZh": "打造流畅跨端的 3D 指挥中心，支持双语切换与实时 AI 数据洞察。",
+      "client": "PixOra Lab",
+      "year": "2026",
+      "url": "https://pixora-command-3d.fragrance-saas.workers.dev",
+      "videoUrl": "",
+      "bannerUrl": "assets/command-3d.png",
+      "gallery": [
+        "assets/command-3d.png"
+      ],
+      "tags": "Dashboard, 3D, UI/UX",
+      "hue": 205
+    },
+    {
+      "id": "neovault-3d",
+      "titleAr": "NeoVault 3D — لوحة تحكم مالية وبنكية (FinTech)",
+      "titleEn": "NeoVault 3D — Swiss FinTech Bento Dashboard",
+      "titleZh": "NeoVault 3D — 瑞士极简金融科技 3D 看板",
+      "descAr": "لوحة تحكم FinTech بهوية Carbon Black & Emerald بتصميم Bento Grid، تتضمن كارت بنكي معدني 3D قابل للتدوير والقلب، تحويل عملات لحظي، وتنفيذ تحويلات مباشرة.",
+      "descEn": "A Swiss Carbon & Electric Emerald FinTech Bento dashboard with a flippable 3D metal card, live multi-currency conversion (USD/EGP/SAR), and instant wire transfers.",
+      "descZh": "瑞士炭黑与翡翠绿金融科技 Bento 看板，内置可翻转 3D 金属卡、多币种实时汇率切换与即时转账模拟。",
+      "challengeAr": "تقديم تجربة بنكية رقمية فاخرة تجمع بين الجمال السويسري البسيط والتفاعل ثلاثي الأبعاد العملي.",
+      "challengeEn": "Crafting a luxury digital banking experience that pairs minimalist Swiss precision with tactile 3D interaction.",
+      "challengeZh": "将瑞士极简美学与实用 3D 交互结合，呈现高端数字银行体验。",
+      "resultAr": "تصميم وتطوير واجهة FinTech تفاعلية بالكامل مع محاكاة تحويلات فورية، سجل معاملات حي، وتغيير خامات الكارت 3D.",
+      "resultEn": "Delivered a fully interactive FinTech dashboard with instant transfer simulation, live ledger updates, and 3D card finishes.",
+      "resultZh": "交付完整交互式金融看板，支持即时转账模拟、动态账单流水与 3D 卡片材质切换。",
+      "client": "NeoVault FinTech",
+      "year": "2026",
+      "url": "https://neovault-3d.fragrance-saas.workers.dev",
+      "videoUrl": "",
+      "bannerUrl": "assets/neovault-3d.png",
+      "gallery": [
+        "assets/neovault-3d.png"
+      ],
+      "tags": "Dashboard, 3D, UI/UX",
+      "hue": 155
+    },
+    {
+      "id": "pixora-bi-tree",
+      "titleAr": "PixOra Synaptic BI Tree — شجرة تحليل بيانات تنفيذية",
+      "titleEn": "PixOra Synaptic BI Tree — Executive Decomposition Analytics",
+      "titleZh": "PixOra Synaptic BI — 高管级交互式分解树分析看板",
+      "descAr": "داشبورد ذكاء أعمال (BI) تفاعلية مستوحاة من Power BI بشجرة تحليل منحنية ذهبية، حلقة عصبية دوّارة، 4 محاور تحليلية (أرباح، منتجات، مناطق، زيارات)، ولوحة أداء لـ 12 شهراً.",
+      "descEn": "An executive BI decomposition tree dashboard with a rotating neural orbital ring, golden Bezier drill-down branches, 4 KPI dimensions, live search, and 12-month target analytics.",
+      "descZh": "高管级商业智能分解树看板，融合动态神经轨道环、金色贝塞尔下钻分支、四大分析维度、实时搜索与 12 个月目标达成图表。",
+      "challengeAr": "تحويل جداول وتقارير الأداء المعقدة إلى شجرة تفاعلية سريعة تكشف فجوات الأداء والمبيعات بضغطة واحدة.",
+      "challengeEn": "Transforming complex multi-level performance tables into an instant visual drill-down tree that surfaces revenue gaps.",
+      "challengeZh": "将复杂多层级业绩报表转化为直观的交互式下钻树，一键定位目标差距。",
+      "resultAr": "بناء تجربة تحليل بيانات تنفيذية متكاملة مع مقارنة سنوات (2025/2026)، زر Replay، ودعم عربي وإنجليزي كامل.",
+      "resultEn": "Built a complete executive analytics experience with 2025/2026 comparison, animated Replay, and full AR/EN support.",
+      "resultZh": "构建完整的高管数据分析体验，支持年度对比、动效回放及双语切换。",
+      "client": "PixOra Analytics",
+      "year": "2026",
+      "url": "https://pixora-bi-tree.fragrance-saas.workers.dev",
+      "videoUrl": "",
+      "bannerUrl": "assets/bi-tree.png",
+      "gallery": [
+        "assets/bi-tree.png"
+      ],
+      "tags": "Dashboard, Web, UI/UX",
+      "hue": 42
     }
   ],
   "testimonials": []
