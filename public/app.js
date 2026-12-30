@@ -158,7 +158,7 @@
     const bu = safeUrl(p.bannerUrl);
     const vBadge = parseVideoEmbed(p.videoUrl) ? '<span class="vbadge">▶ Video</span>' : '';
     const pu = safeUrl(p.phoneUrl);
-    const phoneOverlay = pu ? '<div class="ban-phone"><img src="' + esc(pu) + '" alt="" loading="lazy"></div>' : '';
+    const phoneOverlay = pu ? '<div class="ban-phone"><img src="' + esc(pu) + '" alt="" loading="lazy" decoding="async"></div>' : '';
     if (bu) return '<img src="' + esc(bu) + '" alt="' + esc(L(p, 'title')) + '" loading="lazy">' + phoneOverlay + vBadge;
     return svgBanner(p) + vBadge;
   }
@@ -420,8 +420,8 @@
   });
 
   function tilt() {
-    if (reduce) return;
-    const cards = document.querySelectorAll('.proj,.sv,.pstep,.stat');
+    if (reduce || matchMedia('(pointer:coarse)').matches) return;
+    const cards = document.querySelectorAll('.proj,.sv,.pstep,.stat,.rcard');
     const apply3D = (c, clientX, clientY, boost) => {
       const r = c.getBoundingClientRect();
       const px = Math.max(0, Math.min(r.width, clientX - r.left));
@@ -443,16 +443,7 @@
         apply3D(c, e.clientX, e.clientY, false);
       };
       c.onpointerleave = () => reset3D(c);
-      c.ontouchstart = e => {
-        if (!e.touches || !e.touches[0]) return;
-        apply3D(c, e.touches[0].clientX, e.touches[0].clientY, true);
-      };
-      c.ontouchmove = e => {
-        if (!e.touches || !e.touches[0]) return;
-        apply3D(c, e.touches[0].clientX, e.touches[0].clientY, true);
-      };
-      c.ontouchend = () => setTimeout(() => reset3D(c), 240);
-      c.ontouchcancel = () => reset3D(c);
+
     });
   }
 
@@ -527,15 +518,18 @@
       pages.forEach((pg, i) => {
         const next = pages[i + 1];
         if (!next) return;
-        G.fromTo(pg,
-          { scale: 1, filter: 'brightness(1)' },
-          {
-            scale: 0.92,
-            filter: 'brightness(0.55)',
-            ease: 'none',
-            scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 15%', scrub: true }
-          }
-        );
+        const isMobileView = innerWidth <= 760 || matchMedia('(pointer:coarse)').matches;
+        if (!isMobileView) {
+          G.fromTo(pg,
+            { scale: 1, opacity: 1 },
+            {
+              scale: 0.94,
+              opacity: 0.45,
+              ease: 'none',
+              scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 15%', scrub: true }
+            }
+          );
+        }
       });
       G.utils.toArray('.rv,.proj').forEach(el => G.from(el, { y: 26, duration: .7, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 94%', once: true } }));
     });
@@ -543,7 +537,7 @@
   }
 
   function initLenis() {
-    if (reduce || !window.Lenis) return;
+    if (reduce || !window.Lenis || matchMedia('(pointer:coarse)').matches || innerWidth <= 900) return;
     try {
       lenis = new Lenis({ lerp: .09, smoothWheel: true });
       lenis.on('scroll', () => ST && ST.update());
@@ -595,100 +589,78 @@
       });
     }
 
-    if (!T || !cv) return { close: closeEarthMenu };
-    let renderer;
-    try { renderer = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'low-power' }); } catch (e) { return { close: closeEarthMenu }; }
-    renderer.setSize(96, 96, false);
-    const sc = new T.Scene();
-    const cam = new T.PerspectiveCamera(32, 1, 0.1, 20);
-    cam.position.set(0, 0, 3.7);
-
-    // Procedural Planet Earth Texture (Oceans + Continents + Polar Ice)
-    const ec = document.createElement('canvas'); ec.width = 512; ec.height = 256;
-    const x = ec.getContext('2d');
-    const og = x.createLinearGradient(0, 0, 0, 256);
-    og.addColorStop(0, '#0c356a'); og.addColorStop(0.5, '#0b5ed7'); og.addColorStop(1, '#08254f');
-    x.fillStyle = og; x.fillRect(0, 0, 512, 256);
-
-    const drawBlob = (pts, fill) => {
-      x.fillStyle = fill; x.beginPath();
-      pts.forEach(([px, py], i) => i ? x.lineTo(px, py) : x.moveTo(px, py));
-      x.closePath(); x.fill();
-    };
-    // Americas
-    drawBlob([[70,42],[125,38],[145,70],[118,105],[92,98],[76,72]], '#2e8b57');
-    drawBlob([[112,112],[146,125],[162,165],[138,215],[120,205],[116,155]], '#34995c');
-    // Africa + Middle East
-    drawBlob([[245,95],[298,92],[316,132],[292,196],[262,192],[242,142]], '#d4a359');
-    drawBlob([[252,126],[296,130],[288,184],[264,178]], '#2d8659');
-    // Europe & Asia
-    drawBlob([[242,42],[302,38],[318,78],[270,88],[242,74]], '#3a9d63');
-    drawBlob([[302,42],[422,46],[452,92],[416,128],[352,126],[312,92]], '#358f58');
-    drawBlob([[326,84],[375,86],[365,112],[320,108]], '#c99b52');
-    // Australia
-    drawBlob([[405,165],[452,162],[462,196],[420,202],[402,184]], '#c78b4b');
-    // Polar caps
-    x.fillStyle = 'rgba(240,248,255,0.88)';
-    x.fillRect(0, 0, 512, 16);
-    x.fillRect(0, 238, 512, 18);
-
-    const earthTex = new T.CanvasTexture(ec);
-    const globe = new T.Mesh(
-      new T.SphereGeometry(1, 32, 24),
-      new T.MeshPhongMaterial({ map: earthTex, shininess: 28, specular: new T.Color(0x38bdf8) })
-    );
-
-    // Procedural translucent cloud layer
-    const cc = document.createElement('canvas'); cc.width = 256; cc.height = 128;
-    const cx = cc.getContext('2d');
-    cx.fillStyle = 'rgba(255,255,255,0.42)';
-    for (let i = 0; i < 38; i++) {
-      cx.beginPath();
-      cx.ellipse(Math.random() * 256, 16 + Math.random() * 96, 10 + Math.random() * 24, 3 + Math.random() * 6, 0, 0, Math.PI * 2);
-      cx.fill();
-    }
-    const clouds = new T.Mesh(
-      new T.SphereGeometry(1.03, 28, 20),
-      new T.MeshLambertMaterial({ map: new T.CanvasTexture(cc), transparent: true, opacity: 0.72, depthWrite: false })
-    );
-
-    // Subtle atmosphere rim
-    const atmo = new T.Mesh(
-      new T.SphereGeometry(1.09, 28, 20),
-      new T.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16, side: T.BackSide })
-    );
-
-    const grp = new T.Group();
-    grp.rotation.z = 0.41; // 23.5 deg Earth axial tilt
-    grp.add(globe, clouds, atmo);
-    sc.add(grp);
-
-    sc.add(new T.AmbientLight(0xffffff, 0.7));
-    const sun = new T.DirectionalLight(0xfff6e5, 1.35);
-    sun.position.set(3, 2, 4);
-    sc.add(sun);
-
-    let vis = true;
+    if (!cv) return { close: closeEarthMenu };
+    const ctx = cv.getContext('2d');
+    if (!ctx) return { close: closeEarthMenu };
+    cv.width = 72; cv.height = 72;
+    let ang = 0, vis = true, lastT = 0;
     document.addEventListener('visibilitychange', () => { vis = !document.hidden; });
-    function animEarth() {
-      if (vis) {
-        const speed = (reduce ? 0 : 0.0075) + spinBoost;
-        globe.rotation.y += speed;
-        clouds.rotation.y += speed * 1.25;
-        spinBoost *= 0.92;
-        if (spinBoost < 0.001) spinBoost = 0;
-        renderer.render(sc, cam);
-      }
-      requestAnimationFrame(animEarth);
+
+    function drawEarth2D(ts) {
+      requestAnimationFrame(drawEarth2D);
+      if (!vis || ts - lastT < 45) return; // ~22fps smooth spin, <0.5% CPU
+      lastT = ts;
+      const spd = (reduce ? 0 : 0.032) + spinBoost;
+      ang = (ang + spd) % (Math.PI * 2);
+      spinBoost *= 0.9;
+      if (spinBoost < 0.001) spinBoost = 0;
+
+      const r = 34, cx = 36, cy = 36;
+      ctx.clearRect(0, 0, 72, 72);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+
+      // Deep ocean sphere gradient
+      const og = ctx.createRadialGradient(cx - 11, cy - 11, 4, cx, cy, r);
+      og.addColorStop(0, '#38bdf8');
+      og.addColorStop(0.45, '#0b5ed7');
+      og.addColorStop(1, '#071f45');
+      ctx.fillStyle = og;
+      ctx.fillRect(0, 0, 72, 72);
+
+      // Rotating continents
+      const conts = [
+        [0.2, -0.18, 12, 8, '#34d399'],
+        [1.5, 0.14, 14, 10, '#2e8b57'],
+        [2.7, -0.22, 15, 7, '#34995c'],
+        [4.1, 0.22, 11, 9, '#d4a359'],
+        [5.3, -0.05, 13, 8, '#3a9d63']
+      ];
+      conts.forEach(([lon, lat, rw, rh, col]) => {
+        const a = (lon + ang) % (Math.PI * 2);
+        const s = Math.sin(a);
+        if (Math.cos(a) > -0.25) {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.ellipse(cx + s * r * 0.78, cy + lat * r, rw * Math.max(0.25, Math.cos(a) * 0.8 + 0.3), rh, 0.25, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // Polar ice + 3D specular highlight + night limb shadow
+      ctx.fillStyle = 'rgba(240,248,255,0.65)';
+      ctx.fillRect(0, 0, 72, 5);
+      const spec = ctx.createRadialGradient(cx - 12, cy - 12, 1, cx - 10, cy - 10, 18);
+      spec.addColorStop(0, 'rgba(255,255,255,0.55)');
+      spec.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = spec;
+      ctx.fillRect(0, 0, 72, 72);
+
+      const sh = ctx.createRadialGradient(cx - 8, cy - 8, r * 0.55, cx, cy, r);
+      sh.addColorStop(0, 'rgba(0,0,0,0)');
+      sh.addColorStop(1, 'rgba(2,6,23,0.68)');
+      ctx.fillStyle = sh;
+      ctx.fillRect(0, 0, 72, 72);
+      ctx.restore();
     }
-    requestAnimationFrame(animEarth);
+    requestAnimationFrame(drawEarth2D);
     return { close: closeEarthMenu };
   })();
   const scene = (() => {
     const T = window.THREE, cv = $('gl');
     if (!T) return null;
     let r;
-    try { r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { return null; }
+    const isMobInit = innerWidth < 760 || matchMedia('(pointer:coarse)').matches; try { r = new T.WebGLRenderer({ canvas: cv, antialias: !isMobInit, alpha: true, powerPreference: isMobInit ? 'low-power' : 'high-performance' }); } catch (e) { return null; }
     r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping;
     const sc = new T.Scene(), cam = new T.PerspectiveCamera(35, 1, .1, 100);
     cam.position.set(0, 0, 10);
@@ -844,31 +816,48 @@
     addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
     document.addEventListener('visibilitychange', () => { vis = !document.hidden; });
 
+    let secCenters = [];
+    function cacheCenters() {
+      const sy = scrollY || 0;
+      secCenters = ids.map(id => {
+        const el = $(id);
+        if (!el) return null;
+        const b = el.getBoundingClientRect();
+        return sy + b.top + b.height / 2;
+      }).filter(v => v !== null);
+    }
     function size() {
       const w = innerWidth, h = innerHeight;
-      mobile = w < 760;
-      r.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.25 : 1.75));
+      mobile = w < 760 || matchMedia('(pointer:coarse)').matches;
+      r.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1 : 1.5));
       r.setSize(w, h, false);
       cam.aspect = w / h; cam.fov = mobile ? 55 : 35; cam.updateProjectionMatrix();
+      cacheCenters();
     }
-    addEventListener('resize', size); size();
+    addEventListener('resize', size, { passive: true });
+    addEventListener('load', cacheCenters, { passive: true });
+    size();
+    setTimeout(cacheCenters, 600);
 
     function target() {
-      const c = innerHeight / 2;
-      const pts = ids.map(id => { const el = $(id); if (!el) return null; const b = el.getBoundingClientRect(); return b.top + b.height / 2; }).filter(v => v !== null);
-      let i = 0; while (i < pts.length - 1 && pts[i + 1] < c) i++;
+      if (!secCenters.length) return K.coverSlide;
+      const c = (scrollY || 0) + innerHeight / 2;
+      let i = 0; while (i < secCenters.length - 1 && secCenters[i + 1] < c) i++;
       const a = K[ids[i]], b = K[ids[Math.min(i + 1, ids.length - 1)]];
-      let t = pts[i + 1] !== undefined && pts[i + 1] !== pts[i] ? (c - pts[i]) / (pts[i + 1] - pts[i]) : 0;
+      let t = secCenters[i + 1] !== undefined && secCenters[i + 1] !== secCenters[i] ? (c - secCenters[i]) / (secCenters[i + 1] - secCenters[i]) : 0;
       t = Math.min(1, Math.max(0, t)); t = t * t * (3 - 2 * t);
       const o = {}; for (const k in a) o[k] = a[k] + (b[k] - a[k]) * t;
       return o;
     }
 
+    let lastFrameMs = 0;
     function frame(ms) {
+      if (mobile && ms - lastFrameMs < 33) return; // Cap mobile 3D bg to 30fps so scroll stays 60-120fps
+      lastFrameMs = ms;
       const s = ms / 1000, tg = target();
-      for (const k in cur) cur[k] += (tg[k] - cur[k]) * (reduce ? 1 : .07);
+      for (const k in cur) cur[k] += (tg[k] - cur[k]) * (reduce ? 1 : (mobile ? .14 : .07));
       cv.style.opacity = cur.op.toFixed(3);
-      if (cur.op < 0.02) return;
+      if (cur.op < 0.09) return;
       smx += (mx - smx) * .05; smy += (my - smy) * .05;
       const side = rtl() ? -1 : 1, sc2 = mobile ? .6 : 1;
       world.position.set(mobile ? 0 : cur.x * side, mobile ? cur.y + 1.3 : cur.y, 0);
@@ -1123,27 +1112,19 @@
     
     const isCoarse = matchMedia('(pointer:coarse)').matches;
     let scrollTick = false;
-    function onScrollMagic() {
-      scrollTick = false;
-      const doc = document.documentElement;
-      const max = Math.max(1, doc.scrollHeight - innerHeight);
-      const pct = Math.min(100, Math.max(0, (scrollY / max) * 100));
-      
-      if (isCoarse && !reduce) {
-        const cards = document.querySelectorAll('.proj,.sv,.pstep,.stat');
-        const vh = innerHeight || 800;
-        cards.forEach(c => {
-          const r = c.getBoundingClientRect();
-          if (r.bottom > 0 && r.top < vh) {
-            const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
-            c.style.setProperty('--mx', (15 + p * 70).toFixed(1) + '%');
-            c.style.setProperty('--my', (20 + Math.sin(p * Math.PI) * 60).toFixed(1) + '%');
-          }
+    // Pause offscreen project preview videos so mobile decoder stays idle while scrolling
+    if ('IntersectionObserver' in window) {
+      const vio = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          const v = en.target;
+          if (en.isIntersecting) v.play().catch(() => {});
+          else v.pause();
         });
-      }
+      }, { threshold: 0.15 });
+      const obsVids = () => document.querySelectorAll('.ban video').forEach(v => vio.observe(v));
+      obsVids();
+      setTimeout(obsVids, 900);
     }
-    addEventListener('scroll', () => { if (!scrollTick) { scrollTick = true; requestAnimationFrame(onScrollMagic); } }, { passive: true });
-    onScrollMagic();
 
     // 2. Desktop Cursor Spotlight Glow
     if (!isCoarse && !reduce) {

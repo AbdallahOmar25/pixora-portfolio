@@ -147,11 +147,11 @@ window.PORTFOLIO_DATA = {
       "year": "2026",
       "url": "https://souqghareb.vercel.app",
       "videoUrl": "",
-      "bannerUrl": "assets/souq-desktop.png",
-      "phoneUrl": "assets/souq-mobile.png",
+      "bannerUrl": "assets/souq-desktop.webp",
+      "phoneUrl": "assets/souq-mobile.webp",
       "gallery": [
-        "assets/souq-desktop.png",
-        "assets/souq-mobile.png"
+        "assets/souq-desktop.webp",
+        "assets/souq-mobile.webp"
       ],
       "tags": "Web, Android, Dashboard",
       "hue": 262
@@ -174,10 +174,10 @@ window.PORTFOLIO_DATA = {
       "year": "2026",
       "url": "https://yousra-store.vercel.app/",
       "videoUrl": "assets/yousra-opening.mp4",
-      "bannerUrl": "assets/yousra-store.png",
+      "bannerUrl": "assets/yousra-store.webp",
       "gallery": [
-        "assets/yousra-store.png",
-        "assets/yousra-admin.png"
+        "assets/yousra-store.webp",
+        "assets/yousra-admin.webp"
       ],
       "tags": "Web, Dashboard, UI/UX",
       "hue": 330
@@ -200,9 +200,9 @@ window.PORTFOLIO_DATA = {
       "year": "2026",
       "url": "https://aura-saas.fragrance-saas.workers.dev",
       "videoUrl": "",
-      "bannerUrl": "assets/aura-desktop.png",
+      "bannerUrl": "assets/aura-desktop.webp",
       "gallery": [
-        "assets/aura-desktop.png"
+        "assets/aura-desktop.webp"
       ],
       "tags": "Web, 3D, UI/UX",
       "hue": 36
@@ -225,9 +225,9 @@ window.PORTFOLIO_DATA = {
       "year": "2026",
       "url": "https://pixora-command-3d.fragrance-saas.workers.dev",
       "videoUrl": "",
-      "bannerUrl": "assets/command-3d.png",
+      "bannerUrl": "assets/command-3d.webp",
       "gallery": [
-        "assets/command-3d.png"
+        "assets/command-3d.webp"
       ],
       "tags": "Dashboard, 3D, UI/UX",
       "hue": 205
@@ -250,9 +250,9 @@ window.PORTFOLIO_DATA = {
       "year": "2026",
       "url": "https://neovault-3d.fragrance-saas.workers.dev",
       "videoUrl": "",
-      "bannerUrl": "assets/neovault-3d.png",
+      "bannerUrl": "assets/neovault-3d.webp",
       "gallery": [
-        "assets/neovault-3d.png"
+        "assets/neovault-3d.webp"
       ],
       "tags": "Dashboard, 3D, UI/UX",
       "hue": 155
@@ -275,9 +275,9 @@ window.PORTFOLIO_DATA = {
       "year": "2026",
       "url": "https://pixora-bi-tree.fragrance-saas.workers.dev",
       "videoUrl": "",
-      "bannerUrl": "assets/bi-tree.png",
+      "bannerUrl": "assets/bi-tree.webp",
       "gallery": [
-        "assets/bi-tree.png"
+        "assets/bi-tree.webp"
       ],
       "tags": "Dashboard, Web, UI/UX",
       "hue": 42

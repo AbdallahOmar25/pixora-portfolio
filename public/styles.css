@@ -1,6 +1,6 @@
 :root{color-scheme:light;--bg:#e8e8ea;--bg2:#dcdce0;--ink:#0c0c0f;--mute:#56575f;--ac:#2f5bff;--on:#fff;--card:#f6f6f8;--line:#c8c8ce;--field:#fff;--hi:#2f5bff;--pk:#0c0c0f}
 :root[data-pal=pixora]{color-scheme:dark;--bg:#0a0a1a;--bg2:#110b25;--ink:#ffffff;--mute:#dcd7f5;--ac:#8b5cf6;--on:#fff;--card:#181238;--line:#382c68;--field:#100a24;--hi:#5ee7ff;--pk:#e879c9}
-:root[data-pal=pixora] body{background:radial-gradient(60vmax 60vmax at 78% 8%,#2a125066,transparent 60%),radial-gradient(50vmax 50vmax at 10% 90%,#1b0f3a88,transparent 60%),#0a0a1a;background-attachment:fixed}
+:root[data-pal=pixora] body{background:radial-gradient(60vmax 60vmax at 78% 8%,#2a125066,transparent 60%),radial-gradient(50vmax 50vmax at 10% 90%,#1b0f3a88,transparent 60%),#0a0a1a}
 :root[data-pal=pixora] .kick{color:var(--hi)}
 :root[data-pal=pixora] .mrow span::after{background:var(--pk)}
 :root[data-pal=pixora] .roles i{background:var(--hi);box-shadow:0 0 12px var(--hi)}
@@ -377,7 +377,7 @@ main{position:relative;z-index:1;perspective:1600px}
   position:sticky;
   top:0;
   min-height:100svh;
-  will-change:transform,filter,opacity,border-radius;
+  
   transform-origin:center top;
 }
 .hero{z-index:1}
@@ -395,7 +395,7 @@ footer{position:relative;z-index:7}
 /* === 3D Pop-Out & Elegant Neon Glow Cards (Mouse + Touch) === */
 .proj,.sv,.pstep,.stat{
   transform-style:preserve-3d;
-  will-change:transform,box-shadow,border-color;
+  
   transition:transform .32s var(--ease),box-shadow .32s var(--ease),border-color .32s var(--ease);
 }
 .proj::after,.sv::after,.pstep::after,.stat::after{
@@ -436,7 +436,7 @@ footer{position:relative;z-index:7}
   justify-content:center;
   padding-bottom:clamp(28px,5vh,56px);
   background:transparent;
-  will-change:transform,filter,opacity;
+  
   transform-origin:center center;
 }
 .cover-inner{display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -500,3 +500,31 @@ footer{position:relative;z-index:7}
 .rv-stars-pick button.on{color:#fbbf24;border-color:rgba(251,191,36,.55);box-shadow:0 0 18px rgba(251,191,36,.28);transform:scale(1.06)}
 .rv-stars-pick button:hover{transform:scale(1.12)}
 #rvStarHint{color:#fbbf24;font-weight:700;font-size:13px;direction:ltr}
+
+/* === Ultra-Smooth 60/120fps Mobile & Cross-Device Performance Tuning === */
+@media(max-width:900px),(pointer:coarse){
+  .grain{display:none!important}
+  .vig{display:none!important}
+  nav .wrap,#cornerLogo,.marq,.avail,.btn.ghost,.cform,.clist a,.clist div,.cover-hint,.mobile-menu,.earth-menu,.modal{
+    backdrop-filter:none!important;
+    -webkit-backdrop-filter:none!important;
+  }
+  nav .wrap{background:rgba(12,10,28,.94)}
+  #cornerLogo{background:rgba(12,10,28,.94)}
+  .marq{background:rgba(12,10,28,.95)}
+  .cform,.clist a,.clist div{background:rgba(24,18,56,.95)}
+  .cover-hint{background:rgba(12,10,28,.9)}
+  .mobile-menu,.earth-menu{background:rgba(12,10,28,.98)}
+  .modal{background:rgba(5,6,26,.92)}
+  .proj,.sv,.pstep,.stat,.rcard{
+    transform-style:flat;
+    box-shadow:0 8px 22px rgba(0,0,0,.32);
+  }
+  .proj::before,.sv::before,.pstep::before,.stat::before,
+  .proj::after,.sv::after,.pstep::after,.stat::after{
+    display:none!important;
+  }
+  #services,#projects,#process,#contact,.hero{
+    box-shadow:0 -12px 28px rgba(0,0,0,.45);
+  }
+}
