@@ -38,7 +38,7 @@ window.PORTFOLIO_DATA = {
   },
   "stats": [
     {
-      "val": "6",
+      "val": "7",
       "ar": "مشاريع حيّة منشورة",
       "en": "Live Shipped Projects",
       "zh": "已上线实景项目"
@@ -281,6 +281,31 @@ window.PORTFOLIO_DATA = {
       ],
       "tags": "Dashboard, Web, UI/UX",
       "hue": 42
+    },
+    {
+      "id": "heavy-equip-maintenance",
+      "titleAr": "ثقيل برو — نظام صيانة المعدات الثقيلة للشركات",
+      "titleEn": "Thaqeel Pro — Heavy Equipment Maintenance ERP",
+      "titleZh": "Thaqeel Pro — 企业级重型设备维护管理系统",
+      "descAr": "نظام إدارة صيانة أساطيل المعدات الثقيلة للشركات (Angular 22 + Signals) لمتابعة جاهزية الأسطول، أوامر الصيانة الوقائية والعاجلة، ساعات التشغيل، وعقود الـ SLA.",
+      "descEn": "Enterprise B2B heavy equipment fleet maintenance dashboard built with Angular 22 & Signals for tracking fleet readiness, work orders, operating hours, and SLA contracts.",
+      "descZh": "基于 Angular 22 与 Signals 构建的企业级重型设备维护看板，支持车队可用率监控、预防性与紧急工单、运行小时预警及 SLA 合同管理。",
+      "challengeAr": "شركات المقاولات واللوجستيات بتعاني من الأعطال المفاجئة للمعدات الثقيلة وصعوبة متابعة ساعات التشغيل وأوامر الصيانة ومؤشرات الـ SLA في مكان واحد.",
+      "challengeEn": "Contracting and logistics fleets face costly unplanned downtime without centralized tracking of operating hours, preventive schedules, and SLA compliance.",
+      "challengeZh": "工程与物流企业缺乏集中化的工时追踪、预防性保养提醒与 SLA 履约监控，容易造成设备突发停机。",
+      "resultAr": "بناء لوحة تحكم تشغيلية عربية متكاملة بـ Angular 22 مع إنشاء وتحديث أوامر الصيانة لحظياً، تنبيهات ساعات الخدمة، وإدارة عقود الشركات.",
+      "resultEn": "Delivered a fast Arabic-first Angular 22 operations dashboard with live work-order creation/status updates, preventive hour alerts, and corporate SLA tracking.",
+      "resultZh": "交付高速响应的 Angular 22 运维看板，实现工单实时创建与状态流转、保养小时数自动预警及企业合同追踪。",
+      "client": "B2B Fleet Operations",
+      "year": "2026",
+      "url": "https://heavy-equip-maintenance.fragrance-saas.workers.dev",
+      "videoUrl": "",
+      "bannerUrl": "assets/heavy-equip.webp",
+      "gallery": [
+        "assets/heavy-equip.webp"
+      ],
+      "tags": "Web, Dashboard, UI/UX",
+      "hue": 32
     }
   ],
   "testimonials": []
